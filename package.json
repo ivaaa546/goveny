@@ -1,0 +1,13 @@
+{
+  "name": "e-commerce",
+  "private": true,
+  "packageManager": "pnpm@11.10.0",
+  "scripts": {
+    "preinstall": "npx only-allow pnpm",
+    "dev:back": "pnpm --filter back-ecommerce dev",
+    "dev:front": "pnpm --filter front-ecommerce dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  }
+}

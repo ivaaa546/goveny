@@ -39,6 +39,7 @@
     "multer": "^2.4.0"
   },
   "devDependencies": {
+    "@ecommerce/shared": "workspace:*",
     "@prisma/client": "5.22.0",
     "@types/bcrypt": "^6.0.0",
     "@types/cors": "^2.8.19",

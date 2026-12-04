@@ -1,53 +1,16 @@
+import type { OrderStatus as ContractOrderStatus } from '@ecommerce/shared'
 import { OrderStatus } from './domain'
 
-export interface AuthoritativeOrderItem {
-  productId: string
-  variantId?: string | null
-  productName: string
-  variantName?: string | null
-  sku?: string | null
-  quantity: number
-  unitPrice: number
-  lineTotal: number
-}
+// The order API contract lives in packages/shared so the frontend uses the same types.
+export type {
+  AuthoritativeOrderItem,
+  AuthoritativeOrderResponse,
+  PriceConflictDetails,
+  StockConflictDetails,
+} from '@ecommerce/shared'
 
-export interface AuthoritativeOrderResponse {
-  orderId: string
-  orderNumber: string
-  status: OrderStatus
-  items: AuthoritativeOrderItem[]
-  subtotal: number
-  shippingCost: number
-  total: number
-  currency: 'GTQ'
-  customer: {
-    fullName: string
-    phone: string
-    email?: string
-  }
-  createdAt: string
-}
-
-export interface PriceConflictDetails {
-  previousSubtotal?: number
-  currentSubtotal: number
-  previousShipping?: number
-  currentShipping: number
-  previousTotal?: number
-  currentTotal: number
-  changedItems: Array<{
-    productId: string
-    productName: string
-    previousPrice?: number
-    currentPrice: number
-  }>
-}
-
-export interface StockConflictDetails {
-  unavailableItems: Array<{
-    productId: string
-    productName?: string
-    requestedQuantity: number
-    availableStock: number
-  }>
-}
+// Compile-time guard: the backend OrderStatus enum and the shared contract must list
+// exactly the same statuses. Adding a status on one side only breaks the build.
+type Exact<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
+type Assert<T extends true> = T
+export type OrderStatusMatchesContract = Assert<Exact<`${OrderStatus}`, ContractOrderStatus>>
