@@ -7,3 +7,6 @@ node_modules/
 # Logs
 *.log
 pnpm-debug.log*
+
+# Local agent tooling (Gentle AI skill registry)
+.atl/
