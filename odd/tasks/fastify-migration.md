@@ -16,7 +16,7 @@ Branch: `feat/fastify-migration` · Delivery: ask-on-risk · Runner: `pnpm --fil
 ## Tasks
 
 - T1 · S1 · contract tests · inline · done: 149/149 tests and typecheck pass · commit "test(back): pin the HTTP contract before the Fastify migration"
-- T2 · S2, S4 · Fastify base · pending (not yet authorized)
+- T2 · S2, S4 · Fastify base · inline · done: 160/160 tests, typecheck and build pass · commit "feat(back): add the Fastify base alongside Express"
 - T3 · S3, S4 · modules · pending (not yet authorized)
 - T4 · S5 · cleanup · pending (not yet authorized)
 - T5 · S6 · repositories · pending (not yet authorized)
@@ -26,3 +26,7 @@ Branch: `feat/fastify-migration` · Delivery: ask-on-risk · Runner: `pnpm --fil
 - L1 (2026-12-04): "Sí, armá el plan" (migration from Express to Fastify).
 - L2 (2026-12-04): "Sí, arrancá la fase 0".
 - L3: Test setup drops and recreates schema `test_isolated` on the database configured in `.env`; the target was not verified by the agent.
+- L4 (2026-12-04): "Sí, arrancá la fase 1".
+- L5: Fastify is built in `src/fastify-app.ts` next to Express so the branch stays green; `server.ts` switches after the modules migrate.
+- L6: T2 touches authentication (high risk, item 2); one independent verifier runs at the end of the feature.
+- L7: Known quirk pinned by the contract tests: an upload over 5 MB returns 500; fix separately.
