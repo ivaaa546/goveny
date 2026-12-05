@@ -17,9 +17,6 @@ npm-debug.log*
 # OS
 .DS_Store
 
-# Prisma
-prisma/migrations/
-
 # Editor
 .vscode/
 .idea/
