@@ -93,6 +93,11 @@ Cada app tiene su propio archivo. Nunca los subas al repositorio.
 
 ### `apps/back/.env`
 
+El servidor y el seed también leen `apps/back/.env.local`, que tiene prioridad sobre `.env`;
+las variables del shell ganan sobre ambos. Los comandos de Prisma y
+`scripts/setup-test-db.ts` solo leen `.env`, así que si defines `DATABASE_URL` en
+`.env.local` pueden apuntar a otra base.
+
 | Variable | Obligatoria | Uso |
 | --- | --- | --- |
 | `DATABASE_URL` | Sí | Cadena de conexión de PostgreSQL |

@@ -1,4 +1,4 @@
-import 'dotenv/config'
+import '../src/lib/env'
 import { PrismaClient, ShippingType } from '@prisma/client'
 import bcrypt from 'bcrypt'
 
