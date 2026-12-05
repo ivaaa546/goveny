@@ -1,59 +1,44 @@
-import { Request, Response, NextFunction } from 'express'
+import type { FastifyReply } from 'fastify'
+import type { ApiRequest } from '../../types/http'
 import * as inventoryService from './inventory.service'
 import { InventoryFilter, AdjustmentPayload } from './inventory.types'
 
-export async function list(req: Request, res: Response, next: NextFunction) {
-  try {
-    const { search, filter, page, limit } = req.query
+export async function list(req: ApiRequest, reply: FastifyReply) {
+  const { search, filter, page, limit } = req.query
 
-    const result = await inventoryService.listInventoryItems({
-      search: typeof search === 'string' ? search : undefined,
-      filter: (typeof filter === 'string' ? filter : undefined) as InventoryFilter | undefined,
-      page: page ? Number(page) : undefined,
-      limit: limit ? Number(limit) : undefined,
-    })
+  const result = await inventoryService.listInventoryItems({
+    search: typeof search === 'string' ? search : undefined,
+    filter: (typeof filter === 'string' ? filter : undefined) as InventoryFilter | undefined,
+    page: page ? Number(page) : undefined,
+    limit: limit ? Number(limit) : undefined,
+  })
 
-    res.json(result)
-  } catch (err) {
-    next(err)
-  }
+  return reply.send(result)
 }
 
-export async function getById(req: Request, res: Response, next: NextFunction) {
-  try {
-    const inventoryItemId = String(req.params.inventoryItemId)
-    const item = await inventoryService.getInventoryItemById(inventoryItemId)
-    res.json(item)
-  } catch (err) {
-    next(err)
-  }
+export async function getById(req: ApiRequest, reply: FastifyReply) {
+  const inventoryItemId = String(req.params.inventoryItemId)
+  const item = await inventoryService.getInventoryItemById(inventoryItemId)
+  return reply.send(item)
 }
 
-export async function getMovements(req: Request, res: Response, next: NextFunction) {
-  try {
-    const inventoryItemId = String(req.params.inventoryItemId)
-    const { page, limit } = req.query
+export async function getMovements(req: ApiRequest, reply: FastifyReply) {
+  const inventoryItemId = String(req.params.inventoryItemId)
+  const { page, limit } = req.query
 
-    const result = await inventoryService.getInventoryMovements(inventoryItemId, {
-      page: page ? Number(page) : undefined,
-      limit: limit ? Number(limit) : undefined,
-    })
+  const result = await inventoryService.getInventoryMovements(inventoryItemId, {
+    page: page ? Number(page) : undefined,
+    limit: limit ? Number(limit) : undefined,
+  })
 
-    res.json(result)
-  } catch (err) {
-    next(err)
-  }
+  return reply.send(result)
 }
 
-export async function adjust(req: Request, res: Response, next: NextFunction) {
-  try {
-    const inventoryItemId = String(req.params.inventoryItemId)
-    const payload: AdjustmentPayload = req.body
-    const actor = (req as any).admin?.email || 'ADMIN'
+export async function adjust(req: ApiRequest, reply: FastifyReply) {
+  const inventoryItemId = String(req.params.inventoryItemId)
+  const payload = req.body as AdjustmentPayload
+  const actor = req.admin?.email || 'ADMIN'
 
-    const result = await inventoryService.adjustInventoryItem(inventoryItemId, payload, actor)
-    res.status(200).json(result)
-  } catch (err) {
-    next(err)
-  }
+  const result = await inventoryService.adjustInventoryItem(inventoryItemId, payload, actor)
+  return result
 }

@@ -1,49 +1,46 @@
 import './lib/env'
-import express, { type Express } from 'express'
-import cors from 'cors'
-import { errorMiddleware } from './middlewares/error.middleware'
+import Fastify, { type FastifyInstance } from 'fastify'
+import cors from '@fastify/cors'
+import { errorHandler } from './plugins/error-handler'
+import { registerBodyParsers } from './plugins/body-parser'
+import { authRoutes } from './modules/auth/auth.routes'
+import { categoriesRoutes, categoriesAdminRoutes } from './modules/categories/categories.routes'
+import { productsRoutes, productsAdminRoutes } from './modules/products/products.routes'
+import { ordersRoutes, ordersAdminRoutes } from './modules/orders/orders.routes'
+import { settingsRoutes, settingsAdminRoutes } from './modules/settings/settings.routes'
+import { uploadsRoutes } from './modules/uploads/uploads.routes'
+import { inventoryAdminRoutes } from './modules/inventory/inventory.routes'
 
-// Módulos — rutas públicas
-import { authRouter } from './modules/auth/auth.routes'
-import { categoriesRouter } from './modules/categories/categories.routes'
-import { productsRouter } from './modules/products/products.routes'
-import { ordersRouter } from './modules/orders/orders.routes'
-import { settingsRouter } from './modules/settings/settings.routes'
+export function buildApp(): FastifyInstance {
+  const app = Fastify({
+    bodyLimit: 100 * 1024,
+    // Los slugs salen de los nombres: un parámetro puede superar el límite de 100 caracteres.
+    routerOptions: { ignoreTrailingSlash: true, caseSensitive: false, maxParamLength: 2048 },
+  })
 
-// Módulos — rutas admin
-import { categoriesAdminRouter } from './modules/categories/categories.routes'
-import { productsAdminRouter } from './modules/products/products.routes'
-import { ordersAdminRouter } from './modules/orders/orders.routes'
-import { settingsAdminRouter } from './modules/settings/settings.routes'
-import { uploadsRouter } from './modules/uploads/uploads.routes'
-import { inventoryAdminRouter } from './modules/inventory/inventory.routes'
+  app.setErrorHandler(errorHandler)
+  registerBodyParsers(app)
+  app.register(cors, {
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE'],
+    strictPreflight: false,
+  })
 
-const app: Express = express()
+  app.get('/health', async () => ({ status: 'ok' }))
 
-app.use(cors())
-app.use(express.json())
+  // Rutas públicas
+  app.register(authRoutes, { prefix: '/api/auth' })
+  app.register(categoriesRoutes, { prefix: '/api/categories' })
+  app.register(productsRoutes, { prefix: '/api/products' })
+  app.register(ordersRoutes, { prefix: '/api/orders' })
+  app.register(settingsRoutes, { prefix: '/api/settings' })
 
-// Health check (T-005)
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok' })
-})
+  // Rutas admin (protegidas por JWT dentro de cada plugin)
+  app.register(categoriesAdminRoutes, { prefix: '/api/admin/categories' })
+  app.register(productsAdminRoutes, { prefix: '/api/admin/products' })
+  app.register(ordersAdminRoutes, { prefix: '/api/admin/orders' })
+  app.register(settingsAdminRoutes, { prefix: '/api/admin/settings' })
+  app.register(uploadsRoutes, { prefix: '/api/admin/uploads' })
+  app.register(inventoryAdminRoutes, { prefix: '/api/admin/inventory' })
 
-// Rutas públicas
-app.use('/api/auth', authRouter)
-app.use('/api/categories', categoriesRouter)
-app.use('/api/products', productsRouter)
-app.use('/api/orders', ordersRouter)
-app.use('/api/settings', settingsRouter)
-
-// Rutas admin (protegidas por JWT dentro de cada router)
-app.use('/api/admin/categories', categoriesAdminRouter)
-app.use('/api/admin/products', productsAdminRouter)
-app.use('/api/admin/orders', ordersAdminRouter)
-app.use('/api/admin/settings', settingsAdminRouter)
-app.use('/api/admin/uploads', uploadsRouter)
-app.use('/api/admin/inventory', inventoryAdminRouter)
-
-// Error handler centralizado (debe ir al final)
-app.use(errorMiddleware)
-
-export default app
+  return app
+}

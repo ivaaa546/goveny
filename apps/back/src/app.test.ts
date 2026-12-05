@@ -2,14 +2,14 @@ import { describe, it, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import jwt from 'jsonwebtoken'
 import type { FastifyInstance } from 'fastify'
-import { buildApp } from './fastify-app'
+import { buildApp } from './app'
 import { requireAdmin } from './plugins/auth'
 import { AppError } from './lib/errors'
 
 const jwtSecret = 'test_secret'
 let app: FastifyInstance
 
-describe('Fastify base', () => {
+describe('Base de Fastify', () => {
   before(async () => {
     process.env.JWT_SECRET = jwtSecret
     app = buildApp()
@@ -32,7 +32,7 @@ describe('Fastify base', () => {
   const postJson = (payload: string, contentType = 'application/json') =>
     app.inject({ method: 'POST', url: '/probe/body', headers: { 'content-type': contentType }, payload })
 
-  it('answers the health check, with or without a trailing slash', async () => {
+  it('responde el health check, con o sin barra final', async () => {
     for (const url of ['/health', '/health/', '/HEALTH']) {
       const res = await app.inject({ url })
       assert.equal(res.statusCode, 200, url)
@@ -40,12 +40,12 @@ describe('Fastify base', () => {
     }
   })
 
-  it('keeps the case of path parameters', async () => {
+  it('respeta mayúsculas en los parámetros de ruta', async () => {
     const res = await app.inject({ url: '/probe/param/CAM-001' })
     assert.deepEqual(res.json(), { id: 'CAM-001' })
   })
 
-  it('allows any origin and every method the API uses', async () => {
+  it('permite cualquier origen y todos los métodos de la API', async () => {
     const simple = await app.inject({ url: '/health', headers: { origin: 'http://example.com' } })
     assert.equal(simple.headers['access-control-allow-origin'], '*')
 
@@ -61,19 +61,19 @@ describe('Fastify base', () => {
     assert.equal((await app.inject({ method: 'OPTIONS', url: '/probe/body' })).statusCode, 204)
   })
 
-  it('treats an empty JSON body as an empty object', async () => {
+  it('trata un body JSON vacío como un objeto vacío', async () => {
     const res = await postJson('')
     assert.equal(res.statusCode, 200)
     assert.deepEqual(res.json(), { body: {} })
   })
 
-  it('ignores a body that is not JSON', async () => {
+  it('ignora un body que no es JSON', async () => {
     const res = await postJson('plain', 'text/plain')
     assert.equal(res.statusCode, 200)
     assert.deepEqual(res.json(), { body: null })
   })
 
-  it('rejects malformed or non-object JSON with 400 INVALID_INPUT', async () => {
+  it('rechaza con 400 INVALID_INPUT un JSON mal formado o que no es objeto', async () => {
     for (const payload of ['{ broken', '"text"']) {
       const res = await postJson(payload)
       assert.equal(res.statusCode, 400, payload)
@@ -81,25 +81,25 @@ describe('Fastify base', () => {
     }
   })
 
-  it('rejects a body over 100 KB', async () => {
+  it('rechaza un body de más de 100 KB', async () => {
     const res = await postJson(JSON.stringify({ a: 'a'.repeat(110 * 1024) }))
     assert.equal(res.statusCode, 413)
     assert.equal(res.json().code, 'INTERNAL_ERROR')
   })
 
-  it('serializes application errors with the public shape', async () => {
+  it('serializa los errores de la aplicación con el formato público', async () => {
     const res = await app.inject({ url: '/probe/app-error' })
     assert.equal(res.statusCode, 409)
     assert.deepEqual(res.json(), { code: 'STOCK_CONFLICT', message: 'No stock', details: { available: 0 } })
   })
 
-  it('hides internal error details', async () => {
+  it('oculta los detalles de errores internos', async () => {
     const res = await app.inject({ url: '/probe/crash' })
     assert.equal(res.statusCode, 500)
     assert.deepEqual(res.json(), { code: 'INTERNAL_ERROR', message: 'Ha ocurrido un error interno en el servidor' })
   })
 
-  it('keeps the three authentication failure reasons', async () => {
+  it('conserva los tres motivos de fallo de autenticación', async () => {
     const expired = jwt.sign({ id: '1', email: 'a@test.com' }, jwtSecret, { expiresIn: '-1s' })
     const cases: Array<[string | undefined, string]> = [
       [undefined, 'MISSING_TOKEN'],
@@ -115,7 +115,14 @@ describe('Fastify base', () => {
     }
   })
 
-  it('exposes the admin of a valid token', async () => {
+  it('exige token en cualquier ruta bajo un prefijo admin', async () => {
+    for (const url of ['/api/admin/settings', '/api/admin/products/a/b/c']) {
+      assert.equal((await app.inject({ url })).statusCode, 401, url)
+    }
+    assert.equal((await app.inject({ url: '/api/unknown' })).statusCode, 404)
+  })
+
+  it('expone al administrador de un token válido', async () => {
     const token = jwt.sign({ id: '1', email: 'a@test.com' }, jwtSecret, { expiresIn: '1h' })
     const res = await app.inject({ url: '/probe/admin', headers: { authorization: `Bearer ${token}` } })
     assert.equal(res.statusCode, 200)

@@ -1,11 +1,11 @@
 import { describe, it, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import type { Server } from 'node:http'
 import jwt from 'jsonwebtoken'
+import { startTestServer, type TestServer } from '../../test-support/server'
 import { resetAndSeedIsolatedDb } from '../../../scripts/setup-test-db'
 
 describe('T-004: API administrativa de Inventario (rutas protegidas, filtros, detalle, ajustes)', () => {
-  let server: Server
+  let server: TestServer
   let baseUrl: string
   const jwtSecret = process.env.JWT_SECRET || 'test_secret'
   let validToken: string
@@ -20,22 +20,12 @@ describe('T-004: API administrativa de Inventario (rutas protegidas, filtros, de
       { expiresIn: '1h' }
     )
 
-    const { default: app } = await import('../../app')
-    await new Promise<void>((resolve) => {
-      server = app.listen(0, () => {
-        const addr = server.address()
-        if (addr && typeof addr === 'object') {
-          baseUrl = `http://127.0.0.1:${addr.port}`
-        }
-        resolve()
-      })
-    })
+    server = await startTestServer()
+    baseUrl = server.baseUrl
   })
 
   after(async () => {
-    if (server) {
-      await new Promise<void>((resolve) => server.close(() => resolve()))
-    }
+    await server?.close()
   })
 
   it('Rechaza petición a /api/admin/inventory sin token con 401 (RNF-003)', async () => {

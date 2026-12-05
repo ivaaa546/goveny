@@ -1,7 +1,6 @@
-import { Router } from 'express'
-import * as authController from './auth.controller'
+import type { FastifyInstance } from 'fastify'
+import * as ctrl from './auth.controller'
 
-export const authRouter: Router = Router()
-
-// POST /api/auth/login
-authRouter.post('/login', authController.login)
+export async function authRoutes(app: FastifyInstance) {
+  app.post('/login', ctrl.login)
+}

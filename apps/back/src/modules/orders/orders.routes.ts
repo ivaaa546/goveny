@@ -1,17 +1,18 @@
-import { Router } from 'express'
+import type { FastifyInstance } from 'fastify'
 import * as ctrl from './orders.controller'
-import { authMiddleware } from '../../middlewares/auth.middleware'
+import { protectAdminRoutes } from '../../plugins/auth'
 
-// Ruta pública
-export const ordersRouter: Router = Router()
-ordersRouter.post('/', ctrl.createOrder)
+export async function ordersRoutes(app: FastifyInstance) {
+  app.post('/', ctrl.createOrder)
+}
 
-// Rutas admin
-export const ordersAdminRouter: Router = Router()
-ordersAdminRouter.use(authMiddleware)
-ordersAdminRouter.get('/', ctrl.listAll)
-ordersAdminRouter.get('/:id', ctrl.getById)
-ordersAdminRouter.patch('/:id/status', ctrl.advanceStatus)
-ordersAdminRouter.post('/:id/cancel', ctrl.cancelOrder)
-ordersAdminRouter.post('/:id/return', ctrl.returnOrder)
-ordersAdminRouter.post('/:id/returning', ctrl.markReturning)
+export async function ordersAdminRoutes(app: FastifyInstance) {
+  protectAdminRoutes(app)
+
+  app.get('/', ctrl.listAll)
+  app.get('/:id', ctrl.getById)
+  app.patch('/:id/status', ctrl.advanceStatus)
+  app.post('/:id/cancel', ctrl.cancelOrder)
+  app.post('/:id/return', ctrl.returnOrder)
+  app.post('/:id/returning', ctrl.markReturning)
+}

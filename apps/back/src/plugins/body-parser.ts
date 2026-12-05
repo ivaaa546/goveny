@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify'
 import { AppError } from '../lib/errors'
 
-// Mirrors express.json(): empty JSON is {}, only objects and arrays are accepted,
-// and other content types leave the body undefined instead of failing with 415.
+// Imita a express.json(): un JSON vacío es {}, solo se aceptan objetos y arreglos,
+// y otros tipos de contenido dejan el body sin definir en lugar de fallar con 415.
 export function registerBodyParsers(app: FastifyInstance): void {
   const parseJson = app.getDefaultJsonParser('error', 'error')
 

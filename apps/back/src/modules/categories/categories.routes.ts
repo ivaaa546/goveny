@@ -1,19 +1,17 @@
-import { Router } from 'express'
+import type { FastifyInstance } from 'fastify'
 import * as ctrl from './categories.controller'
-import { authMiddleware } from '../../middlewares/auth.middleware'
+import { protectAdminRoutes } from '../../plugins/auth'
 
-export const categoriesRouter: Router = Router({ mergeParams: true })
+export async function categoriesRoutes(app: FastifyInstance) {
+  app.get('/', ctrl.listActive)
+}
 
-// Rutas públicas
-categoriesRouter.get('/', ctrl.listActive)
+export async function categoriesAdminRoutes(app: FastifyInstance) {
+  protectAdminRoutes(app)
 
-// Rutas admin (protegidas)
-const adminRouter: Router = Router()
-adminRouter.use(authMiddleware)
-adminRouter.get('/', ctrl.listAll)
-adminRouter.post('/', ctrl.create)
-adminRouter.put('/:id', ctrl.update)
-adminRouter.patch('/:id/status', ctrl.toggleStatus)
-adminRouter.delete('/:id', ctrl.remove)
-
-export { adminRouter as categoriesAdminRouter }
+  app.get('/', ctrl.listAll)
+  app.post('/', ctrl.create)
+  app.put('/:id', ctrl.update)
+  app.patch('/:id/status', ctrl.toggleStatus)
+  app.delete('/:id', ctrl.remove)
+}

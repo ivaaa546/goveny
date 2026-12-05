@@ -5,7 +5,7 @@ import jwt from 'jsonwebtoken'
 import { resetAndSeedIsolatedDb, testPrisma } from '../scripts/setup-test-db'
 import { startTestServer, type TestServer } from './test-support/server'
 
-// Pins the HTTP behavior of the API so a framework change cannot alter it unnoticed.
+// Fija el comportamiento HTTP de la API para que un cambio de framework no lo altere sin aviso.
 
 const jwtSecret = process.env.JWT_SECRET || 'test_secret'
 const ADMIN_EMAIL = 'contract@test.com'
@@ -60,7 +60,7 @@ async function createOrder() {
   return res.body
 }
 
-describe('HTTP contract', () => {
+describe('Contrato HTTP', () => {
   before(async () => {
     process.env.JWT_SECRET = jwtSecret
     await resetAndSeedIsolatedDb(true)
@@ -75,23 +75,23 @@ describe('HTTP contract', () => {
     await server?.close()
   })
 
-  describe('cross-cutting behavior', () => {
-    it('answers the health check', async () => {
+  describe('comportamiento general', () => {
+    it('responde el health check', async () => {
       const res = await call('GET', '/health')
       assert.equal(res.status, 200)
       assert.deepEqual(res.body, { status: 'ok' })
     })
 
-    it('accepts a trailing slash', async () => {
+    it('acepta la barra final', async () => {
       assert.equal((await call('GET', '/api/products/')).status, 200)
       assert.equal((await call('GET', '/api/categories/')).status, 200)
     })
 
-    it('returns 404 for an unknown route', async () => {
+    it('devuelve 404 en una ruta desconocida', async () => {
       assert.equal((await call('GET', '/api/unknown')).status, 404)
     })
 
-    it('allows any origin and answers preflight requests', async () => {
+    it('permite cualquier origen y responde las peticiones preflight', async () => {
       const simple = await call('GET', '/api/products', { headers: { Origin: 'http://example.com' } })
       assert.equal(simple.headers.get('access-control-allow-origin'), '*')
 
@@ -102,17 +102,17 @@ describe('HTTP contract', () => {
       assert.match(preflight.headers.get('access-control-allow-methods') ?? '', /PATCH/)
     })
 
-    it('rejects malformed JSON with 400 INVALID_INPUT', async () => {
+    it('rechaza un JSON mal formado con 400 INVALID_INPUT', async () => {
       assertError(await call('POST', '/api/auth/login', { rawBody: '{ broken' }), 400, 'INVALID_INPUT')
     })
 
-    it('rejects a JSON body over 100 KB', async () => {
+    it('rechaza un body JSON de más de 100 KB', async () => {
       const res = await call('POST', '/api/auth/login', { body: { email: 'a'.repeat(110 * 1024) } })
       assert.equal(res.status, 413)
     })
   })
 
-  describe('admin routes without a token', () => {
+  describe('rutas admin sin token', () => {
     const routes: Array<[string, string]> = [
       ['GET', '/api/admin/categories'],
       ['POST', '/api/admin/categories'],
@@ -152,7 +152,7 @@ describe('HTTP contract', () => {
     ]
 
     for (const [method, path] of routes) {
-      it(`${method} ${path} returns 401 MISSING_TOKEN`, async () => {
+      it(`${method} ${path} devuelve 401 MISSING_TOKEN`, async () => {
         const res = await call(method, path)
         assertError(res, 401, 'UNAUTHORIZED', 'Token de autenticación requerido')
         assert.equal(res.body.details.reason, 'MISSING_TOKEN')
@@ -160,8 +160,8 @@ describe('HTTP contract', () => {
     }
   })
 
-  describe('auth', () => {
-    it('returns a token and the admin on valid credentials', async () => {
+  describe('autenticación', () => {
+    it('devuelve token y administrador con credenciales válidas', async () => {
       const res = await call('POST', '/api/auth/login', { body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } })
       assert.equal(res.status, 200)
       assert.equal(typeof res.body.token, 'string')
@@ -169,19 +169,19 @@ describe('HTTP contract', () => {
       assert.equal(res.body.admin.passwordHash, undefined)
     })
 
-    it('rejects a wrong password', async () => {
+    it('rechaza una contraseña incorrecta', async () => {
       const res = await call('POST', '/api/auth/login', { body: { email: ADMIN_EMAIL, password: 'wrong' } })
       assertError(res, 401, 'UNAUTHORIZED', 'Credenciales inválidas')
     })
 
-    it('rejects missing fields', async () => {
+    it('rechaza campos faltantes', async () => {
       const res = await call('POST', '/api/auth/login', { body: {} })
       assertError(res, 400, 'INVALID_INPUT', 'Email y contraseña son requeridos')
     })
   })
 
-  describe('categories', () => {
-    it('creates, updates, toggles, lists and deletes a category', async () => {
+  describe('categorías', () => {
+    it('crea, edita, cambia el estado, lista y elimina una categoría', async () => {
       const created = await call('POST', '/api/admin/categories', { auth: true, body: { name: 'Contract Cat' } })
       assert.equal(created.status, 201)
       assert.equal(created.body.slug, 'contract-cat')
@@ -206,14 +206,14 @@ describe('HTTP contract', () => {
       assert.equal(removed.text, '')
     })
 
-    it('returns 404 for a missing category', async () => {
+    it('devuelve 404 si la categoría no existe', async () => {
       const res = await call('DELETE', '/api/admin/categories/missing', { auth: true })
       assertError(res, 404, 'NOT_FOUND', 'Categoría no encontrada')
     })
   })
 
-  describe('products and variants', () => {
-    it('lists, filters and reads public products', async () => {
+  describe('productos y variantes', () => {
+    it('lista, filtra y consulta productos públicos', async () => {
       const filtered = await call('GET', '/api/products?category=ropa&search=camisa')
       assert.equal(filtered.status, 200)
       assert.ok(filtered.body.some((p: any) => p.slug === 'camisa-casual'))
@@ -225,7 +225,12 @@ describe('HTTP contract', () => {
       assert.equal(detail.body.category.slug, 'ropa')
     })
 
-    it('creates, edits and deletes a product with a variant', async () => {
+    it('resuelve parámetros de ruta de más de 100 caracteres', async () => {
+      const res = await call('GET', `/api/products/${'a'.repeat(150)}`)
+      assertError(res, 404, 'NOT_FOUND', 'Producto no encontrado')
+    })
+
+    it('crea, edita y elimina un producto con variante', async () => {
       const category = await testPrisma.category.findFirstOrThrow({ where: { slug: 'ropa' } })
       const created = await call('POST', '/api/admin/products', {
         auth: true,
@@ -272,7 +277,7 @@ describe('HTTP contract', () => {
       assert.ok(!list.body.some((p: any) => p.id === created.body.id))
     })
 
-    it('keeps the product error responses', async () => {
+    it('conserva las respuestas de error de productos', async () => {
       const negative = await call('PATCH', '/api/admin/products/test-prod-1/stock', { auth: true, body: { stock: -1 } })
       assertError(negative, 400, 'INVALID_INPUT', 'El stock no puede ser negativo')
 
@@ -284,8 +289,8 @@ describe('HTTP contract', () => {
     })
   })
 
-  describe('settings', () => {
-    it('exposes the public settings shape', async () => {
+  describe('configuración', () => {
+    it('expone la forma pública de la configuración', async () => {
       const res = await call('GET', '/api/settings')
       assert.equal(res.status, 200)
       assert.deepEqual(Object.keys(res.body).sort(), [
@@ -306,14 +311,14 @@ describe('HTTP contract', () => {
     ]
 
     for (const [name, body, check] of updates) {
-      it(`updates ${name}`, async () => {
+      it(`actualiza ${name}`, async () => {
         const res = await call('PUT', `/api/admin/settings/${name}`, { auth: true, body })
         assert.equal(res.status, 200)
         check(res.body)
       })
     }
 
-    it('keeps the settings validation messages', async () => {
+    it('conserva los mensajes de validación de la configuración', async () => {
       const shipping = await call('PUT', '/api/admin/settings/shipping', { auth: true, body: { type: 'OTHER' } })
       assertError(shipping, 400, 'INVALID_INPUT', 'Tipo de envío inválido. Debe ser FREE o FIXED')
       const banners = await call('PUT', '/api/admin/settings/banners', { auth: true, body: { banners: 'x' } })
@@ -321,17 +326,28 @@ describe('HTTP contract', () => {
     })
   })
 
-  // A successful upload calls Cloudinary, so only the local rejections are covered.
-  describe('uploads', () => {
-    it('rejects a multipart request without a file', async () => {
+  // Una subida exitosa llama a Cloudinary; solo se cubren los rechazos locales.
+  describe('subida de imágenes', () => {
+    it('rechaza un multipart sin archivo', async () => {
       const form = new FormData()
       form.set('kind', 'logo')
       const res = await call('POST', '/api/admin/uploads', { auth: true, form })
       assertError(res, 400, 'INVALID_INPUT', 'No se recibió ningún archivo')
     })
 
-    // Current behavior: the multer limit error is not mapped and surfaces as 500.
-    it('rejects a file over 5 MB', async () => {
+    it('trata una petición que no es multipart como sin archivo', async () => {
+      const res = await call('POST', '/api/admin/uploads', { auth: true, body: {} })
+      assertError(res, 400, 'INVALID_INPUT', 'No se recibió ningún archivo')
+    })
+
+    it('rechaza un campo de archivo inesperado', async () => {
+      const form = new FormData()
+      form.set('other', new Blob(['x']), 'x.jpg')
+      assertError(await call('POST', '/api/admin/uploads', { auth: true, form }), 500, 'INTERNAL_ERROR')
+    })
+
+    // Comportamiento actual: superar el límite de tamaño responde 500.
+    it('rechaza un archivo de más de 5 MB', async () => {
       const form = new FormData()
       form.set('file', new Blob([new Uint8Array(5 * 1024 * 1024 + 1)]), 'big.jpg')
       const res = await call('POST', '/api/admin/uploads', { auth: true, form })
@@ -339,8 +355,8 @@ describe('HTTP contract', () => {
     })
   })
 
-  describe('inventory', () => {
-    it('lists, reads, adjusts and shows movements', async () => {
+  describe('inventario', () => {
+    it('lista, consulta, ajusta y muestra movimientos', async () => {
       const list = await call('GET', '/api/admin/inventory?page=1&limit=2', { auth: true })
       assert.equal(list.status, 200)
       assert.equal(list.body.items.length, 2)
@@ -361,13 +377,13 @@ describe('HTTP contract', () => {
       assert.ok(movements.body.movements.length >= 1)
     })
 
-    it('returns 404 for a missing item', async () => {
+    it('devuelve 404 si el artículo no existe', async () => {
       assertError(await call('GET', '/api/admin/inventory/missing', { auth: true }), 404, 'NOT_FOUND')
     })
   })
 
-  describe('orders', () => {
-    it('creates an order with the authoritative response', async () => {
+  describe('pedidos', () => {
+    it('crea un pedido con la respuesta autoritativa', async () => {
       const order = await createOrder()
       assert.equal(order.status, 'PENDIENTE')
       assert.equal(order.currency, 'GTQ')
@@ -382,14 +398,14 @@ describe('HTTP contract', () => {
       assert.ok(pending.body.every((o: any) => o.status === 'PENDIENTE'))
     })
 
-    it('returns 409 STOCK_CONFLICT when stock is not enough', async () => {
+    it('devuelve 409 STOCK_CONFLICT sin stock suficiente', async () => {
       const res = await call('POST', '/api/orders', {
         body: orderPayload([{ productId: 'test-prod-1', quantity: 9999 }]),
       })
       assertError(res, 409, 'STOCK_CONFLICT')
     })
 
-    it('cancels an order once', async () => {
+    it('cancela un pedido una sola vez', async () => {
       const { orderId } = await createOrder()
       const path = `/api/admin/orders/${orderId}/cancel`
 
@@ -401,7 +417,7 @@ describe('HTTP contract', () => {
       assertError(again, 409, 'CONFLICT', 'El pedido ya ha sido cancelado previamente')
     })
 
-    it('ships an order, marks it returning and returns it', async () => {
+    it('envía un pedido, lo marca en retorno y lo devuelve', async () => {
       const { orderId } = await createOrder()
       const path = `/api/admin/orders/${orderId}`
 
@@ -419,7 +435,7 @@ describe('HTTP contract', () => {
       assert.equal(returned.body.status, 'DEVUELTO')
     })
 
-    it('rejects an invalid status transition', async () => {
+    it('rechaza una transición de estado inválida', async () => {
       const { orderId } = await createOrder()
       const res = await call('PATCH', `/api/admin/orders/${orderId}/status`, {
         auth: true,

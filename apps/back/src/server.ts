@@ -1,8 +1,13 @@
 import './lib/env'
-import app from './app'
+import { buildApp } from './app'
 
-const PORT = process.env.PORT ?? 3001
+const PORT = Number(process.env.PORT ?? 3001)
 
-app.listen(PORT, () => {
-  console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`)
-})
+// '::' escucha en IPv6 e IPv4, igual que el servidor anterior.
+buildApp()
+  .listen({ port: PORT, host: '::' })
+  .then(() => console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`))
+  .catch((err) => {
+    console.error(err)
+    process.exit(1)
+  })

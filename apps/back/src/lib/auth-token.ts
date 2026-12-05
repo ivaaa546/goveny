@@ -9,7 +9,7 @@ export interface AdminPayload {
 const unauthorized = (message: string, reason: string) =>
   new AppError(401, 'UNAUTHORIZED', message, { reason })
 
-// Framework-independent verification of the admin Authorization header.
+// Verifica el encabezado Authorization del administrador sin depender del framework.
 export function verifyAdminToken(authHeader: string | undefined): AdminPayload {
   const token = authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : undefined
   if (!token || token.trim() === '') {

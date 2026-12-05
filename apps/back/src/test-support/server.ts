@@ -1,25 +1,14 @@
-import type { Server } from 'node:http'
+import { buildApp } from '../app'
 
 export interface TestServer {
   baseUrl: string
   close: () => Promise<void>
 }
 
-// The only framework-specific piece of the contract tests.
+// Única pieza de las pruebas HTTP que depende del framework.
 export async function startTestServer(): Promise<TestServer> {
-  const { default: app } = await import('../app')
+  const app = buildApp()
+  const baseUrl = await app.listen({ port: 0, host: '127.0.0.1' })
 
-  const server = await new Promise<Server>((resolve) => {
-    const listening: Server = app.listen(0, () => resolve(listening))
-  })
-
-  const address = server.address()
-  if (!address || typeof address !== 'object') {
-    throw new Error('Test server has no address')
-  }
-
-  return {
-    baseUrl: `http://127.0.0.1:${address.port}`,
-    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
-  }
+  return { baseUrl, close: () => app.close() }
 }
