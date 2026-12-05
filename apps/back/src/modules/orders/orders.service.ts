@@ -1,4 +1,5 @@
-import { prisma } from '../../lib/prisma'
+import { db, runInTransaction, type Db } from '../../lib/database'
+import * as repository from './orders.repository'
 import { AppError } from '../../lib/errors'
 import { OrderStatus, ShippingType, PaymentMethod, EntityStatus } from '../../types/domain'
 import {
@@ -20,36 +21,36 @@ import {
 /**
  * Genera el siguiente número de pedido único y creciente desde la secuencia de PostgreSQL (T-011, T-016, DT-003).
  */
-export async function generateOrderNumber(tx?: any): Promise<string> {
-  const client = tx ?? prisma
+export async function generateOrderNumber(tx?: Db): Promise<string> {
+  const client = tx ?? db
   for (let attempt = 0; attempt < 5; attempt++) {
     let orderNum = ''
     try {
-      const res = await client.$queryRaw<Array<{ num: string }>>`SELECT generate_next_order_number() as num;`
+      const res = await repository.callOrderNumberFunction(client)
       if (res[0]?.num) orderNum = res[0].num
     } catch {
       try {
-        const res = await client.$queryRaw<Array<{ val: bigint | number }>>`SELECT nextval('order_number_seq') as val;`
+        const res = await repository.nextOrderSequenceValue(client)
         const val = res[0]?.val ? Number(res[0].val) : 1
         orderNum = `#${String(val).padStart(4, '0')}`
       } catch {
-        const count = await client.order.count()
+        const count = await repository.countOrders(client)
         orderNum = `#${String(count + 1).padStart(4, '0')}`
       }
     }
 
     if (!orderNum) {
-      const count = await client.order.count()
+      const count = await repository.countOrders(client)
       orderNum = `#${String(count + 1).padStart(4, '0')}`
     }
 
-    const exists = await client.order.findUnique({ where: { orderNumber: orderNum } })
+    const exists = await repository.findByNumber(client, orderNum)
     if (!exists) {
       return orderNum
     }
   }
 
-  const count = await client.order.count()
+  const count = await repository.countOrders(client)
   return `#${String(count + 1).padStart(4, '0')}`
 }
 
@@ -61,17 +62,14 @@ export async function createOrder(data: ValidatedOrderData): Promise<Authoritati
   // DT-001: Consolidar líneas repetidas por productId antes de interactuar con la persistencia
   const consolidatedItems = consolidateOrderItems(data.items)
 
-  return prisma.$transaction(async (tx) => {
+  return runInTransaction(async (tx) => {
     // 1. Obtener costo de envío vigente de la configuración
-    const settings = await tx.setting.findFirst()
+    const settings = await repository.findSettings(tx)
     const shippingCost = settings?.shippingType === ShippingType.FREE ? 0 : Number(settings?.shippingAmount ?? 30)
 
     // 2. Verificar existencia, estado activo y obtener snapshots de los productos
     const productIds = Array.from(new Set(consolidatedItems.map((i) => i.productId)))
-    const products = await tx.product.findMany({
-      where: { id: { in: productIds } },
-      include: { variants: true },
-    })
+    const products = await repository.findProductsWithVariants(tx, productIds)
 
     if (products.length !== productIds.length) {
       const foundIds = new Set(products.map((p) => p.id))
@@ -160,8 +158,7 @@ export async function createOrder(data: ValidatedOrderData): Promise<Authoritati
     const orderNumber = await generateOrderNumber(tx)
 
     // 5. Persistir el pedido y las líneas consolidadas
-    const createdOrder = await tx.order.create({
-      data: {
+    const createdOrder = await repository.createWithItems(tx, {
         orderNumber,
         status: OrderStatus.PENDIENTE,
         subtotal,
@@ -186,9 +183,7 @@ export async function createOrder(data: ValidatedOrderData): Promise<Authoritati
             quantity: item.quantity,
           })),
         },
-      },
-      include: { items: true },
-    })
+      })
 
     // 6. T-003, DT-004, DT-005: Reserva atómica de inventario dentro de la transacción
     await reserveOrderInventory(
@@ -239,15 +234,11 @@ export async function createOrder(data: ValidatedOrderData): Promise<Authoritati
 
 // Gestión admin (CU-007)
 export async function listAll(filters: { status?: OrderStatus }) {
-  return prisma.order.findMany({
-    where: filters.status ? { status: filters.status } : undefined,
-    include: { items: true },
-    orderBy: { createdAt: 'desc' },
-  })
+  return repository.list(filters.status)
 }
 
 export async function getById(id: string) {
-  const order = await prisma.order.findUnique({ where: { id }, include: { items: true } })
+  const order = await repository.findWithItems(id)
   if (!order) {
     throw AppError.notFound('Pedido no encontrado')
   }
@@ -259,8 +250,8 @@ export async function cancelOrder(id: string, reason: string, actor: string = 'A
   const cleanReason = typeof reason === 'string' && reason.trim() ? reason.trim() : 'Cancelación de pedido'
   const cleanActor = typeof actor === 'string' && actor.trim() ? actor.trim() : 'ADMIN'
 
-  return prisma.$transaction(async (tx) => {
-    const existing = await tx.order.findUnique({ where: { id }, include: { items: true } })
+  return runInTransaction(async (tx) => {
+    const existing = await repository.findWithItems(id, tx)
     if (!existing) {
       throw AppError.notFound('Pedido no encontrado')
     }
@@ -277,7 +268,7 @@ export async function cancelOrder(id: string, reason: string, actor: string = 'A
 
     await releaseOrderInventory(tx, id, cleanReason, cleanActor)
 
-    return tx.order.findUniqueOrThrow({ where: { id }, include: { items: true, returnItems: true } })
+    return repository.findWithReturnsOrThrow(tx, id)
   })
 }
 
@@ -297,8 +288,8 @@ export async function returnOrder(
   const cleanReason = typeof reason === 'string' && reason.trim() ? reason.trim() : 'Devolución de pedido'
   const cleanActor = typeof actor === 'string' && actor.trim() ? actor.trim() : 'ADMIN'
 
-  return prisma.$transaction(async (tx) => {
-    const existing = await tx.order.findUnique({ where: { id }, include: { items: true } })
+  return runInTransaction(async (tx) => {
+    const existing = await repository.findWithItems(id, tx)
     if (!existing) {
       throw AppError.notFound('Pedido no encontrado')
     }
@@ -315,7 +306,7 @@ export async function returnOrder(
 
     await restoreOrderInventory(tx, id, cleanReason, cleanActor, returnItems)
 
-    return tx.order.findUniqueOrThrow({ where: { id }, include: { items: true, returnItems: true } })
+    return repository.findWithReturnsOrThrow(tx, id)
   })
 }
 
@@ -323,23 +314,19 @@ export async function markOrderReturning(id: string, reason: string, actor: stri
   const cleanReason = typeof reason === 'string' && reason.trim() ? reason.trim() : 'Paquete no entregado'
   const cleanActor = typeof actor === 'string' && actor.trim() ? actor.trim() : 'ADMIN'
 
-  return prisma.$transaction(async (tx) => {
-    const order = await tx.order.findUnique({ where: { id } })
+  return runInTransaction(async (tx) => {
+    const order = await repository.findById(tx, id)
     if (!order) throw AppError.notFound('Pedido no encontrado')
     if (order.status !== OrderStatus.ENVIADO) {
       throw AppError.badRequest(`Solo se puede iniciar el retorno desde "${OrderStatus.ENVIADO}"`)
     }
 
-    return tx.order.update({
-      where: { id },
-      data: {
+    return repository.update(tx, id, {
         status: OrderStatus.RETORNANDO,
         returningAt: new Date(),
         returningReason: cleanReason,
         returningBy: cleanActor,
-      },
-      include: { items: true },
-    })
+      })
   })
 }
 
@@ -357,8 +344,8 @@ export async function advanceStatus(
     return returnOrder(id, reason || 'Devolución procesada por administración', actor || 'ADMIN')
   }
 
-  return prisma.$transaction(async (tx) => {
-    const order = await tx.order.findUniqueOrThrow({ where: { id } })
+  return runInTransaction(async (tx) => {
+    const order = await repository.findByIdOrThrow(tx, id)
 
     // RN-006: validar transición secuencial
     if (!canTransitionTo(order.status as OrderStatus, newStatus)) {
@@ -369,10 +356,6 @@ export async function advanceStatus(
       await shipOrderInventory(tx, id)
     }
 
-    return tx.order.update({
-      where: { id },
-      data: { status: newStatus },
-      include: { items: true },
-    })
+    return repository.update(tx, id, { status: newStatus })
   })
 }

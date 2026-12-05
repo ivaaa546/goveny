@@ -18,8 +18,8 @@ Branch: `feat/fastify-migration` · Delivery: ask-on-risk · Runner: `pnpm --fil
 - T1 · S1 · contract tests · inline · done: 149/149 tests and typecheck pass · commit "test(back): pin the HTTP contract before the Fastify migration"
 - T2 · S2, S4 · Fastify base · inline · done: 160/160 tests, typecheck and build pass · commit "feat(back): add the Fastify base alongside Express"
 - T3 · S3, S4 · modules · inline · done: 164/164 tests, typecheck, build and server smoke check pass · commit 3bea931
-- T4 · S5 · cleanup and parity fixes · inline · done: 173/173 tests, typecheck and build pass · commit pending (run by the user)
-- T5 · S6 · repositories · pending (not yet authorized)
+- T4 · S5 · cleanup and parity fixes · inline · done: 173/173 tests, typecheck and build pass · commit 105afd3
+- T5 · S6 · repositories · inline · done: 181/181 tests, typecheck and build pass · commit pending (run by the user)
 
 ## Log
 
@@ -37,3 +37,4 @@ Branch: `feat/fastify-migration` · Delivery: ask-on-risk · Runner: `pnpm --fil
 - L12: Independent verifier found no admin auth bypass and blockers B1-B5 (upload connection leak, framework error format, nameless file, error messages, body without Content-Length). Two correction batches applied; the last upload cases are covered by tests in `src/http-parity.test.ts` and were not rechecked by the verifier.
 - L13: Accepted differences: message for non-object JSON; bad-URL responses lack the CORS header; no ETag; unmatched admin path in another case returns 404.
 - L14 (2026-12-04): "Sí, corregilo" — malformed JSON no longer writes body fragments to the log; part of the pending T4 commit.
+- L15 (2026-12-04): "Sí, arrancá la fase 4".

@@ -158,6 +158,12 @@ administrador.
 | `/api/admin/settings` | Admin | Configuración de la tienda y campañas |
 | `/api/admin/uploads` | Admin | Subida de imágenes a Cloudinary |
 
+## Arquitectura de la API
+
+Cada módulo de `apps/back/src/modules` se divide en tres capas: `routes` y `controller` (HTTP),
+`service` (reglas de negocio) y `repository` (consultas de Prisma). Los servicios no usan Prisma
+directamente; `src/architecture.test.ts` lo comprueba.
+
 ## Contrato compartido
 
 Los tipos de la API de pedidos (`OrderStatus`, `AuthoritativeOrderResponse` y relacionados)

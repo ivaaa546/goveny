@@ -1,4 +1,5 @@
-import { prisma } from '../../lib/prisma'
+import { db, runInTransaction, type Db, type Transaction } from '../../lib/database'
+import * as repository from './inventory.repository'
 import { Prisma, InventoryMovementType, EntityStatus } from '@prisma/client'
 import { AppError } from '../../lib/errors'
 import {
@@ -8,8 +9,6 @@ import {
   InventoryMovementDTO,
   InventoryListResponse,
 } from './inventory.types'
-
-type PrismaTx = Prisma.TransactionClient
 
 export interface ResolvedTarget {
   kind: 'variant' | 'product'
@@ -27,16 +26,13 @@ export interface ResolvedTarget {
 
 export async function resolveTarget(
   idOrSku: string,
-  tx: PrismaTx | typeof prisma = prisma
+  tx: Db = db
 ): Promise<ResolvedTarget> {
   const clean = idOrSku.trim()
 
   if (clean.startsWith('var:')) {
     const varId = clean.slice(4)
-    const variant = await tx.productVariant.findUnique({
-      where: { id: varId },
-      include: { product: true },
-    })
+    const variant = await repository.findVariantById(tx, varId)
     if (!variant) throw AppError.notFound('Variante no encontrada en inventario')
     return {
       kind: 'variant',
@@ -55,9 +51,7 @@ export async function resolveTarget(
 
   if (clean.startsWith('prod:')) {
     const prodId = clean.slice(5)
-    const product = await tx.product.findUnique({
-      where: { id: prodId },
-    })
+    const product = await repository.findProductById(tx, prodId)
     if (!product) throw AppError.notFound('Producto no encontrado en inventario')
     return {
       kind: 'product',
@@ -75,10 +69,7 @@ export async function resolveTarget(
   }
 
   // Búsqueda genérica por id o sku
-  const variant = await tx.productVariant.findFirst({
-    where: { OR: [{ id: clean }, { sku: clean }] },
-    include: { product: true },
-  })
+  const variant = await repository.findVariantByIdOrSku(tx, clean)
   if (variant) {
     return {
       kind: 'variant',
@@ -95,9 +86,7 @@ export async function resolveTarget(
     }
   }
 
-  const product = await tx.product.findFirst({
-    where: { OR: [{ id: clean }, { sku: clean }] },
-  })
+  const product = await repository.findProductByIdOrSku(tx, clean)
   if (product) {
     return {
       kind: 'product',
@@ -129,22 +118,10 @@ export async function listInventoryItems(params: {
   const filter = params.filter || 'all'
 
   // 1. Obtener productos simples (sin variantes)
-  const products = await prisma.product.findMany({
-    include: {
-      variants: {
-        select: { id: true },
-      },
-    },
-    orderBy: { sku: 'asc' },
-  })
+  const products = await repository.listProductsWithVariantIds()
 
   // 2. Obtener todas las variantes con su producto padre
-  const variants = await prisma.productVariant.findMany({
-    include: {
-      product: true,
-    },
-    orderBy: { sku: 'asc' },
-  })
+  const variants = await repository.listVariantsWithProduct()
 
   const allItems: InventoryItem[] = []
 
@@ -253,15 +230,7 @@ export async function getInventoryMovements(
     ? { OR: [{ variantId: target.variantId! }, { sku: target.sku }] }
     : { OR: [{ productId: target.productId, variantId: null }, { sku: target.sku }] }
 
-  const [total, records] = await Promise.all([
-    prisma.inventoryMovement.count({ where: whereClause }),
-    prisma.inventoryMovement.findMany({
-      where: whereClause,
-      orderBy: { createdAt: 'desc' },
-      skip: (page - 1) * limit,
-      take: limit,
-    }),
-  ])
+  const [total, records] = await repository.findMovements(whereClause, (page - 1) * limit, limit)
 
   const totalPages = Math.ceil(total / limit) || 1
 
@@ -317,7 +286,7 @@ export async function adjustInventoryItem(
     throw AppError.badRequest('Las existencias no pueden ser negativas')
   }
 
-  return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+  return runInTransaction(async (tx) => {
     const target = await resolveTarget(idOrSku, tx)
 
     let newStock = target.stock
@@ -346,19 +315,12 @@ export async function adjustInventoryItem(
     const quantityChange = newStock - target.stock
 
     if (target.kind === 'variant') {
-      await tx.productVariant.update({
-        where: { id: target.variantId! },
-        data: { stock: newStock },
-      })
+      await repository.setVariantStock(tx, target.variantId!, newStock)
     } else {
-      await tx.product.update({
-        where: { id: target.productId },
-        data: { stock: newStock },
-      })
+      await repository.setProductStock(tx, target.productId, newStock)
     }
 
-    const movement = await tx.inventoryMovement.create({
-      data: {
+    const movement = await repository.createMovement(tx, {
         type: InventoryMovementType.AJUSTE_MANUAL,
         productId: target.productId,
         variantId: target.variantId,
@@ -369,8 +331,7 @@ export async function adjustInventoryItem(
         reservedStockAfter: target.reservedStock,
         reason: cleanReason,
         actor: cleanActor,
-      },
-    })
+      })
 
     const updatedItem: InventoryItem = {
       id: target.id,
@@ -421,7 +382,7 @@ export interface OrderItemToReserve {
 }
 
 export async function reserveOrderInventory(
-  tx: PrismaTx,
+  tx: Transaction,
   orderId: string,
   orderNumber: string,
   items: OrderItemToReserve[]
@@ -433,87 +394,37 @@ export async function reserveOrderInventory(
   })
 
   for (const item of sorted) {
-    if (item.variantId) {
-      const affectedRows = await tx.$executeRaw`
-        UPDATE "product_variants"
-        SET "reservedStock" = "reservedStock" + ${item.quantity}
-        WHERE "id" = ${item.variantId}
-          AND ("stock" - "reservedStock") >= ${item.quantity}
-          AND "status" = 'ACTIVE';
-      `
-      if (affectedRows === 0) {
-        throw AppError.stockConflict(
-          `Conflicto de inventario concurrente: existencias disponibles insuficientes para "${item.productName}"`
-        )
-      }
-
-      const updated = await tx.productVariant.findUniqueOrThrow({
-        where: { id: item.variantId },
-      })
-
-      await tx.inventoryMovement.create({
-        data: {
-          type: InventoryMovementType.RESERVA_PEDIDO,
-          productId: item.productId,
-          variantId: item.variantId,
-          sku: item.sku || updated.sku,
-          quantityChange: 0,
-          reservedChange: item.quantity,
-          stockAfter: updated.stock,
-          reservedStockAfter: updated.reservedStock,
-          reason: `Reserva por pedido ${orderNumber}`,
-          orderId,
-        },
-      })
-    } else {
-      const affectedRows = await tx.$executeRaw`
-        UPDATE "products"
-        SET "reservedStock" = "reservedStock" + ${item.quantity}
-        WHERE "id" = ${item.productId}
-          AND ("stock" - "reservedStock") >= ${item.quantity}
-          AND "status" = 'ACTIVE';
-      `
-      if (affectedRows === 0) {
-        throw AppError.stockConflict(
-          `Conflicto de inventario concurrente: existencias disponibles insuficientes para "${item.productName}"`
-        )
-      }
-
-      const updated = await tx.product.findUniqueOrThrow({
-        where: { id: item.productId },
-      })
-
-      await tx.inventoryMovement.create({
-        data: {
-          type: InventoryMovementType.RESERVA_PEDIDO,
-          productId: item.productId,
-          variantId: null,
-          sku: item.sku || updated.sku,
-          quantityChange: 0,
-          reservedChange: item.quantity,
-          stockAfter: updated.stock,
-          reservedStockAfter: updated.reservedStock,
-          reason: `Reserva por pedido ${orderNumber}`,
-          orderId,
-        },
-      })
+    const affectedRows = await repository.reserveStock(tx, item, item.quantity)
+    if (affectedRows === 0) {
+      throw AppError.stockConflict(
+        `Conflicto de inventario concurrente: existencias disponibles insuficientes para "${item.productName}"`
+      )
     }
+
+    const updated = await repository.getStockOrThrow(tx, item)
+
+    await repository.createMovement(tx, {
+      type: InventoryMovementType.RESERVA_PEDIDO,
+      productId: item.productId,
+      variantId: item.variantId || null,
+      sku: item.sku || updated.sku,
+      quantityChange: 0,
+      reservedChange: item.quantity,
+      stockAfter: updated.stock,
+      reservedStockAfter: updated.reservedStock,
+      reason: `Reserva por pedido ${orderNumber}`,
+      orderId,
+    })
   }
 
-  await tx.order.update({
-    where: { id: orderId },
-    data: { inventoryReserved: true },
-  })
+  await repository.markInventoryReserved(tx, orderId)
 }
 
 export async function shipOrderInventory(
-  tx: PrismaTx,
+  tx: Transaction,
   orderId: string
 ): Promise<void> {
-  const order = await tx.order.findUnique({
-    where: { id: orderId },
-    include: { items: true },
-  })
+  const order = await repository.findOrderWithItems(tx, orderId)
   if (!order) throw AppError.notFound('Pedido no encontrado')
 
   // DT-006 / Idempotencia: si ya fue despachado o fue creado históricamente antes de la migración
@@ -521,11 +432,7 @@ export async function shipOrderInventory(
     return
   }
 
-  const affected = await tx.$executeRaw`
-    UPDATE "orders"
-    SET "inventoryShipped" = true
-    WHERE "id" = ${orderId} AND "inventoryShipped" = false;
-  `
+  const affected = await repository.markInventoryShipped(tx, orderId)
   if (affected === 0) return
 
   // Si el pedido no tenía reserva (ej. histórico o no reservado), no aplicamos segunda salida
@@ -540,72 +447,32 @@ export async function shipOrderInventory(
   })
 
   for (const item of sorted) {
-    if (item.variantId) {
-      await tx.$executeRaw`
-        UPDATE "product_variants"
-        SET "stock" = "stock" - ${item.quantity},
-            "reservedStock" = "reservedStock" - ${item.quantity}
-        WHERE "id" = ${item.variantId};
-      `
+    await repository.shipStock(tx, item, item.quantity)
 
-      const updated = await tx.productVariant.findUniqueOrThrow({
-        where: { id: item.variantId },
-      })
+    const updated = await repository.getStockOrThrow(tx, item)
 
-      await tx.inventoryMovement.create({
-        data: {
-          type: InventoryMovementType.SALIDA_PEDIDO,
-          productId: item.productId,
-          variantId: item.variantId,
-          sku: item.sku || updated.sku,
-          quantityChange: -item.quantity,
-          reservedChange: -item.quantity,
-          stockAfter: updated.stock,
-          reservedStockAfter: updated.reservedStock,
-          reason: `Despacho de pedido ${order.orderNumber}`,
-          orderId,
-        },
-      })
-    } else {
-      await tx.$executeRaw`
-        UPDATE "products"
-        SET "stock" = "stock" - ${item.quantity},
-            "reservedStock" = "reservedStock" - ${item.quantity}
-        WHERE "id" = ${item.productId};
-      `
-
-      const updated = await tx.product.findUniqueOrThrow({
-        where: { id: item.productId },
-      })
-
-      await tx.inventoryMovement.create({
-        data: {
-          type: InventoryMovementType.SALIDA_PEDIDO,
-          productId: item.productId,
-          variantId: null,
-          sku: item.sku || updated.sku,
-          quantityChange: -item.quantity,
-          reservedChange: -item.quantity,
-          stockAfter: updated.stock,
-          reservedStockAfter: updated.reservedStock,
-          reason: `Despacho de pedido ${order.orderNumber}`,
-          orderId,
-        },
-      })
-    }
+    await repository.createMovement(tx, {
+      type: InventoryMovementType.SALIDA_PEDIDO,
+      productId: item.productId,
+      variantId: item.variantId || null,
+      sku: item.sku || updated.sku,
+      quantityChange: -item.quantity,
+      reservedChange: -item.quantity,
+      stockAfter: updated.stock,
+      reservedStockAfter: updated.reservedStock,
+      reason: `Despacho de pedido ${order.orderNumber}`,
+      orderId,
+    })
   }
 }
 
 export async function releaseOrderInventory(
-  tx: PrismaTx,
+  tx: Transaction,
   orderId: string,
   reason: string,
   actor: string = 'ADMIN'
 ): Promise<void> {
-  const order = await tx.order.findUnique({
-    where: { id: orderId },
-    include: { items: true },
-  })
+  const order = await repository.findOrderWithItems(tx, orderId)
   if (!order) throw AppError.notFound('Pedido no encontrado')
 
   // Si ya fue liberado o cancelado, rechazar por conflicto concurrente/duplicado
@@ -616,18 +483,7 @@ export async function releaseOrderInventory(
   const cleanReason = typeof reason === 'string' && reason.trim() ? reason.trim() : 'Cancelación de pedido'
   const cleanActor = typeof actor === 'string' && actor.trim() ? actor.trim() : 'ADMIN'
 
-  const affected = await tx.$executeRaw`
-    UPDATE "orders"
-    SET "status" = 'CANCELADO',
-        "cancelledAt" = NOW(),
-        "cancellationReason" = ${cleanReason},
-        "cancelledBy" = ${cleanActor},
-        "inventoryReleased" = true,
-        "stockRestored" = true
-    WHERE "id" = ${orderId}
-      AND "status" IN ('PENDIENTE', 'CONFIRMADO', 'PREPARANDO')
-      AND "inventoryReleased" = false;
-  `
+  const affected = await repository.markCancelled(tx, orderId, cleanReason, cleanActor)
   if (affected === 0) {
     throw AppError.conflict('Conflicto concurrente al cancelar el pedido')
   }
@@ -641,122 +497,50 @@ export async function releaseOrderInventory(
   // Caso 1: Nuevo pedido con inventario reservado (y no despachado) -> liberar reserva
   if (order.inventoryReserved && !order.inventoryShipped) {
     for (const item of sorted) {
-      if (item.variantId) {
-        await tx.$executeRaw`
-          UPDATE "product_variants"
-          SET "reservedStock" = "reservedStock" - ${item.quantity}
-          WHERE "id" = ${item.variantId} AND "reservedStock" >= ${item.quantity};
-        `
+      await repository.releaseReservation(tx, item, item.quantity)
 
-        const updated = await tx.productVariant.findUniqueOrThrow({
-          where: { id: item.variantId },
-        })
+      const updated = await repository.getStockOrThrow(tx, item)
 
-        await tx.inventoryMovement.create({
-          data: {
-            type: InventoryMovementType.LIBERACION_PEDIDO,
-            productId: item.productId,
-            variantId: item.variantId,
-            sku: item.sku || updated.sku,
-            quantityChange: 0,
-            reservedChange: -item.quantity,
-            stockAfter: updated.stock,
-            reservedStockAfter: updated.reservedStock,
-            reason: `Cancelación de pedido ${order.orderNumber}: ${cleanReason}`,
-            actor: cleanActor,
-            orderId,
-          },
-        })
-      } else {
-        await tx.$executeRaw`
-          UPDATE "products"
-          SET "reservedStock" = "reservedStock" - ${item.quantity}
-          WHERE "id" = ${item.productId} AND "reservedStock" >= ${item.quantity};
-        `
-
-        const updated = await tx.product.findUniqueOrThrow({
-          where: { id: item.productId },
-        })
-
-        await tx.inventoryMovement.create({
-          data: {
-            type: InventoryMovementType.LIBERACION_PEDIDO,
-            productId: item.productId,
-            variantId: null,
-            sku: item.sku || updated.sku,
-            quantityChange: 0,
-            reservedChange: -item.quantity,
-            stockAfter: updated.stock,
-            reservedStockAfter: updated.reservedStock,
-            reason: `Cancelación de pedido ${order.orderNumber}: ${cleanReason}`,
-            actor: cleanActor,
-            orderId,
-          },
-        })
-      }
+      await repository.createMovement(tx, {
+        type: InventoryMovementType.LIBERACION_PEDIDO,
+        productId: item.productId,
+        variantId: item.variantId || null,
+        sku: item.sku || updated.sku,
+        quantityChange: 0,
+        reservedChange: -item.quantity,
+        stockAfter: updated.stock,
+        reservedStockAfter: updated.reservedStock,
+        reason: `Cancelación de pedido ${order.orderNumber}: ${cleanReason}`,
+        actor: cleanActor,
+        orderId,
+      })
     }
   } else {
     // Caso 2: Pedido histórico (donde el stock físico ya se había descontado al crearse) -> reponer stock físico
     for (const item of sorted) {
-      if (item.variantId) {
-        await tx.$executeRaw`
-          UPDATE "product_variants"
-          SET "stock" = "stock" + ${item.quantity}
-          WHERE "id" = ${item.variantId};
-        `
+      await repository.addStock(tx, item, item.quantity)
 
-        const updated = await tx.productVariant.findUniqueOrThrow({
-          where: { id: item.variantId },
-        })
+      const updated = await repository.getStockOrThrow(tx, item)
 
-        await tx.inventoryMovement.create({
-          data: {
-            type: InventoryMovementType.REPOSICION_PEDIDO,
-            productId: item.productId,
-            variantId: item.variantId,
-            sku: item.sku || updated.sku,
-            quantityChange: item.quantity,
-            reservedChange: 0,
-            stockAfter: updated.stock,
-            reservedStockAfter: updated.reservedStock,
-            reason: `Cancelación de pedido histórico ${order.orderNumber}: ${cleanReason}`,
-            actor: cleanActor,
-            orderId,
-          },
-        })
-      } else {
-        await tx.$executeRaw`
-          UPDATE "products"
-          SET "stock" = "stock" + ${item.quantity}
-          WHERE "id" = ${item.productId};
-        `
-
-        const updated = await tx.product.findUniqueOrThrow({
-          where: { id: item.productId },
-        })
-
-        await tx.inventoryMovement.create({
-          data: {
-            type: InventoryMovementType.REPOSICION_PEDIDO,
-            productId: item.productId,
-            variantId: null,
-            sku: item.sku || updated.sku,
-            quantityChange: item.quantity,
-            reservedChange: 0,
-            stockAfter: updated.stock,
-            reservedStockAfter: updated.reservedStock,
-            reason: `Cancelación de pedido histórico ${order.orderNumber}: ${cleanReason}`,
-            actor: cleanActor,
-            orderId,
-          },
-        })
-      }
+      await repository.createMovement(tx, {
+        type: InventoryMovementType.REPOSICION_PEDIDO,
+        productId: item.productId,
+        variantId: item.variantId || null,
+        sku: item.sku || updated.sku,
+        quantityChange: item.quantity,
+        reservedChange: 0,
+        stockAfter: updated.stock,
+        reservedStockAfter: updated.reservedStock,
+        reason: `Cancelación de pedido histórico ${order.orderNumber}: ${cleanReason}`,
+        actor: cleanActor,
+        orderId,
+      })
     }
   }
 }
 
 export async function restoreOrderInventory(
-  tx: PrismaTx,
+  tx: Transaction,
   orderId: string,
   reason: string,
   actor: string = 'ADMIN',
@@ -767,10 +551,7 @@ export async function restoreOrderInventory(
     restocked?: boolean
   }>
 ): Promise<void> {
-  const order = await tx.order.findUnique({
-    where: { id: orderId },
-    include: { items: true },
-  })
+  const order = await repository.findOrderWithItems(tx, orderId)
   if (!order) throw AppError.notFound('Pedido no encontrado')
 
   if (order.status === 'DEVUELTO') {
@@ -808,17 +589,7 @@ export async function restoreOrderInventory(
     seen.add(requested.orderItemId)
   }
 
-  const affected = await tx.$executeRaw`
-    UPDATE "orders"
-    SET "status" = 'DEVUELTO',
-        "returnedAt" = NOW(),
-        "returnReason" = ${cleanReason},
-        "returnedBy" = ${cleanActor},
-        "stockRestored" = true
-    WHERE "id" = ${orderId}
-       AND "status" IN ('ENTREGADO', 'RETORNANDO')
-      AND "stockRestored" = false;
-  `
+  const affected = await repository.markReturned(tx, orderId, cleanReason, cleanActor)
   if (affected === 0) {
     throw AppError.conflict('Conflicto concurrente al procesar la devolución del pedido')
   }
@@ -835,71 +606,34 @@ export async function restoreOrderInventory(
 
   for (const { item, requested } of sorted) {
     const shouldRestock = requested.condition === 'APTO_VENTA' && requested.restocked !== false
-    await tx.returnItem.create({
-      data: {
-        orderId,
-        productId: item.productId,
-        variantId: item.variantId,
-        sku: item.sku || (item.variantId ? (await tx.productVariant.findUniqueOrThrow({ where: { id: item.variantId } })).sku : (await tx.product.findUniqueOrThrow({ where: { id: item.productId } })).sku),
-        quantity: requested.quantity,
-        condition: requested.condition,
-        restocked: shouldRestock,
-        reason: cleanReason,
-      },
+    await repository.createReturnItem(tx, {
+      orderId,
+      productId: item.productId,
+      variantId: item.variantId,
+      sku: item.sku || (await repository.getStockOrThrow(tx, item)).sku,
+      quantity: requested.quantity,
+      condition: requested.condition,
+      restocked: shouldRestock,
+      reason: cleanReason,
     })
     if (!shouldRestock) continue
-    if (item.variantId) {
-      await tx.$executeRaw`
-        UPDATE "product_variants"
-        SET "stock" = "stock" + ${requested.quantity}
-        WHERE "id" = ${item.variantId};
-      `
 
-      const updated = await tx.productVariant.findUniqueOrThrow({
-        where: { id: item.variantId },
-      })
+    await repository.addStock(tx, item, requested.quantity)
 
-      await tx.inventoryMovement.create({
-        data: {
-          type: InventoryMovementType.REPOSICION_PEDIDO,
-          productId: item.productId,
-          variantId: item.variantId,
-          sku: item.sku || updated.sku,
-           quantityChange: requested.quantity,
-          reservedChange: 0,
-          stockAfter: updated.stock,
-          reservedStockAfter: updated.reservedStock,
-          reason: `Devolución de pedido ${order.orderNumber}: ${cleanReason}`,
-          actor: cleanActor,
-          orderId,
-        },
-      })
-    } else {
-      await tx.$executeRaw`
-        UPDATE "products"
-        SET "stock" = "stock" + ${requested.quantity}
-        WHERE "id" = ${item.productId};
-      `
+    const updated = await repository.getStockOrThrow(tx, item)
 
-      const updated = await tx.product.findUniqueOrThrow({
-        where: { id: item.productId },
-      })
-
-      await tx.inventoryMovement.create({
-        data: {
-          type: InventoryMovementType.REPOSICION_PEDIDO,
-          productId: item.productId,
-          variantId: null,
-          sku: item.sku || updated.sku,
-           quantityChange: requested.quantity,
-          reservedChange: 0,
-          stockAfter: updated.stock,
-          reservedStockAfter: updated.reservedStock,
-          reason: `Devolución de pedido ${order.orderNumber}: ${cleanReason}`,
-          actor: cleanActor,
-          orderId,
-        },
-      })
-    }
+    await repository.createMovement(tx, {
+      type: InventoryMovementType.REPOSICION_PEDIDO,
+      productId: item.productId,
+      variantId: item.variantId || null,
+      sku: item.sku || updated.sku,
+      quantityChange: requested.quantity,
+      reservedChange: 0,
+      stockAfter: updated.stock,
+      reservedStockAfter: updated.reservedStock,
+      reason: `Devolución de pedido ${order.orderNumber}: ${cleanReason}`,
+      actor: cleanActor,
+      orderId,
+    })
   }
 }

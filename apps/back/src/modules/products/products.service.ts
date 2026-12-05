@@ -1,4 +1,4 @@
-import { prisma } from '../../lib/prisma'
+import * as repository from './products.repository'
 import { EntityStatus } from '../../types/domain'
 import { AppError } from '../../lib/errors'
 
@@ -7,21 +7,15 @@ export async function listActive(filters: { categorySlug?: string; search?: stri
   let categoryIds: string[] | undefined = undefined;
 
   if (filters.categorySlug) {
-    const targetCategory = await prisma.category.findUnique({
-      where: { slug: filters.categorySlug }
-    });
+    const targetCategory = await repository.findCategoryBySlug(filters.categorySlug);
     
     if (targetCategory) {
       // Find direct subcategories
-      const subcategories = await prisma.category.findMany({
-        where: { parentId: targetCategory.id }
-      });
+      const subcategories = await repository.findSubcategories([targetCategory.id]);
       const subIds = subcategories.map(c => c.id);
       
       // Find sub-subcategories
-      const subSubcategories = subIds.length > 0 ? await prisma.category.findMany({
-        where: { parentId: { in: subIds } }
-      }) : [];
+      const subSubcategories = subIds.length > 0 ? await repository.findSubcategories(subIds) : [];
       
       categoryIds = [targetCategory.id, ...subIds, ...subSubcategories.map(c => c.id)];
     } else {
@@ -29,43 +23,11 @@ export async function listActive(filters: { categorySlug?: string; search?: stri
     }
   }
 
-  return prisma.product.findMany({
-    where: {
-      status: EntityStatus.ACTIVE,
-      ...(filters.ids && filters.ids.length > 0 && { id: { in: filters.ids } }),
-      ...(categoryIds && { categoryId: { in: categoryIds } }),
-      ...(filters.search && {
-        OR: [
-          { name: { contains: filters.search, mode: 'insensitive' } },
-          { description: { contains: filters.search, mode: 'insensitive' } },
-          // Búsqueda aproximada básica (quita 's' o 'es' finales para atrapar singulares/plurales)
-          { name: { contains: filters.search.replace(/s$/i, ''), mode: 'insensitive' } },
-          { name: { contains: filters.search.replace(/es$/i, ''), mode: 'insensitive' } }
-        ]
-      }),
-    },
-    include: {
-      category: { select: { id: true, name: true, slug: true } },
-      variants: {
-        where: { status: EntityStatus.ACTIVE },
-        orderBy: { createdAt: 'asc' },
-      },
-    },
-    orderBy: { createdAt: 'desc' },
-  })
+  return repository.listActive({ ids: filters.ids, categoryIds, search: filters.search })
 }
 
 export async function getBySlug(slug: string) {
-  const product = await prisma.product.findFirst({
-    where: { slug, status: EntityStatus.ACTIVE },
-    include: {
-      category: { select: { id: true, name: true, slug: true } },
-      variants: {
-        where: { status: EntityStatus.ACTIVE },
-        orderBy: { createdAt: 'asc' },
-      },
-    },
-  })
+  const product = await repository.findActiveBySlug(slug)
   if (!product) {
     throw AppError.notFound('Producto no encontrado')
   }
@@ -73,41 +35,16 @@ export async function getBySlug(slug: string) {
 }
 
 export async function getFeatured() {
-  return prisma.product.findMany({
-    where: { status: EntityStatus.ACTIVE, featured: true },
-    include: {
-      category: { select: { id: true, name: true, slug: true } },
-      variants: {
-        where: { status: EntityStatus.ACTIVE },
-        orderBy: { createdAt: 'asc' },
-      },
-    },
-    orderBy: { createdAt: 'desc' },
-  })
+  return repository.listFeatured()
 }
 
 // Admin — T-022
 export async function listAll() {
-  return prisma.product.findMany({
-    include: {
-      category: { select: { id: true, name: true } },
-      variants: {
-        orderBy: { createdAt: 'asc' },
-      },
-    },
-    orderBy: { createdAt: 'desc' },
-  })
+  return repository.listAll()
 }
 
 export async function getById(id: string) {
-  const product = await prisma.product.findUnique({
-    where: { id },
-    include: {
-      variants: {
-        orderBy: { createdAt: 'asc' },
-      },
-    },
-  })
+  const product = await repository.findByIdWithVariants(id)
   if (!product) {
     throw AppError.notFound('Producto no encontrado')
   }
@@ -120,7 +57,7 @@ export async function create(data: {
   sku: string; imageUrl: string; images?: string[]; categoryId: string
 }) {
   const slug = data.slug || data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-  return prisma.product.create({ data: { ...data, slug } })
+  return repository.create({ ...data, slug })
 }
 
 export async function update(id: string, data: Partial<{
@@ -128,15 +65,15 @@ export async function update(id: string, data: Partial<{
   price: number; previousPrice: number; stock: number
   sku: string; imageUrl: string; images: string[]; categoryId: string
 }>) {
-  const existing = await prisma.product.findUnique({ where: { id } })
+  const existing = await repository.findById(id)
   if (!existing) {
     throw AppError.notFound('Producto no encontrado')
   }
-  return prisma.product.update({ where: { id }, data })
+  return repository.update(id, data)
 }
 
 export async function toggleStatus(id: string) {
-  const product = await prisma.product.findUnique({ where: { id } })
+  const product = await repository.findById(id)
   if (!product) {
     throw AppError.notFound('Producto no encontrado')
   }
@@ -149,46 +86,43 @@ export async function toggleStatus(id: string) {
   }
 
   const newStatus = product.status === EntityStatus.ACTIVE ? EntityStatus.INACTIVE : EntityStatus.ACTIVE
-  return prisma.product.update({ where: { id }, data: { status: newStatus } })
+  return repository.update(id, { status: newStatus })
 }
 
 export async function updateStock(id: string, stock: number) {
   if (stock < 0) {
     throw AppError.badRequest('El stock no puede ser negativo')
   }
-  const existing = await prisma.product.findUnique({ where: { id } })
+  const existing = await repository.findById(id)
   if (!existing) {
     throw AppError.notFound('Producto no encontrado')
   }
-  return prisma.product.update({ where: { id }, data: { stock } })
+  return repository.update(id, { stock })
 }
 
 export async function toggleFeatured(id: string) {
-  const product = await prisma.product.findUnique({ where: { id } })
+  const product = await repository.findById(id)
   if (!product) {
     throw AppError.notFound('Producto no encontrado')
   }
-  return prisma.product.update({ where: { id }, data: { featured: !product.featured } })
+  return repository.update(id, { featured: !product.featured })
 }
 
 export async function remove(id: string) {
-  const existing = await prisma.product.findUnique({ where: { id } })
+  const existing = await repository.findById(id)
   if (!existing) {
     throw AppError.notFound('Producto no encontrado')
   }
-  return prisma.product.delete({ where: { id } })
+  return repository.remove(id)
 }
 
 // Gestión de variantes (T-005, RF-001)
 export async function listVariants(productId: string) {
-  const product = await prisma.product.findUnique({ where: { id: productId } })
+  const product = await repository.findById(productId)
   if (!product) {
     throw AppError.notFound('Producto no encontrado')
   }
-  return prisma.productVariant.findMany({
-    where: { productId },
-    orderBy: { createdAt: 'asc' },
-  })
+  return repository.listVariants(productId)
 }
 
 export async function createVariant(productId: string, data: {
@@ -199,7 +133,7 @@ export async function createVariant(productId: string, data: {
   images?: string[]
   status?: EntityStatus
 }) {
-  const product = await prisma.product.findUnique({ where: { id: productId } })
+  const product = await repository.findById(productId)
   if (!product) {
     throw AppError.notFound('Producto no encontrado')
   }
@@ -223,15 +157,14 @@ export async function createVariant(productId: string, data: {
 
   // Verificar SKU único global (en variantes y en productos simples) (T-003, RF-003)
   const [existingVarSku, existingProdSku] = await Promise.all([
-    prisma.productVariant.findUnique({ where: { sku } }),
-    prisma.product.findUnique({ where: { sku } }),
+    repository.findVariantBySku(sku),
+    repository.findBySku(sku),
   ])
   if (existingVarSku || existingProdSku) {
     throw AppError.conflict(`El SKU "${sku}" ya está registrado en el catálogo`)
   }
 
-  return prisma.productVariant.create({
-    data: {
+  return repository.createVariant({
       productId,
       name,
       sku,
@@ -239,8 +172,7 @@ export async function createVariant(productId: string, data: {
       stock,
       images: data.images ?? [],
       status: data.status ?? EntityStatus.ACTIVE,
-    },
-  })
+    })
 }
 
 export async function updateVariant(productId: string, variantId: string, data: Partial<{
@@ -251,7 +183,7 @@ export async function updateVariant(productId: string, variantId: string, data: 
   images: string[]
   status: EntityStatus
 }>) {
-  const existing = await prisma.productVariant.findUnique({ where: { id: variantId } })
+  const existing = await repository.findVariantById(variantId)
   if (!existing || existing.productId !== productId) {
     throw AppError.notFound('Variante no encontrada para este producto')
   }
@@ -271,43 +203,35 @@ export async function updateVariant(productId: string, variantId: string, data: 
     const sku = data.sku.trim()
     if (!sku) throw AppError.badRequest('El SKU de la variante no puede estar vacío')
     const [otherVar, prodWithSku] = await Promise.all([
-      prisma.productVariant.findFirst({
-        where: { sku, id: { not: variantId } },
-      }),
-      prisma.product.findUnique({ where: { sku } }),
+      repository.findOtherVariantBySku(sku, variantId),
+      repository.findBySku(sku),
     ])
     if (otherVar || prodWithSku) {
       throw AppError.conflict(`El SKU "${sku}" ya está registrado en el catálogo`)
     }
   }
 
-  return prisma.productVariant.update({
-    where: { id: variantId },
-    data: {
+  return repository.updateVariant(variantId, {
       ...(data.name !== undefined && { name: data.name.trim() }),
       ...(data.sku !== undefined && { sku: data.sku.trim() }),
       ...(data.price !== undefined && { price: data.price }),
       ...(data.stock !== undefined && { stock: data.stock }),
       ...(data.images !== undefined && { images: data.images }),
       ...(data.status !== undefined && { status: data.status }),
-    },
-  })
+    })
 }
 
 export async function deleteVariant(productId: string, variantId: string) {
-  const existing = await prisma.productVariant.findUnique({ where: { id: variantId } })
+  const existing = await repository.findVariantById(variantId)
   if (!existing || existing.productId !== productId) {
     throw AppError.notFound('Variante no encontrada para este producto')
   }
 
   // Si tiene historial en pedidos, desactivar en lugar de borrar físicamente (Hallazgo 8)
-  const orderItemsCount = await prisma.orderItem.count({ where: { variantId } })
+  const orderItemsCount = await repository.countOrderItemsOfVariant(variantId)
   if (orderItemsCount > 0) {
-    return prisma.productVariant.update({
-      where: { id: variantId },
-      data: { status: EntityStatus.INACTIVE },
-    })
+    return repository.updateVariant(variantId, { status: EntityStatus.INACTIVE })
   }
 
-  return prisma.productVariant.delete({ where: { id: variantId } })
+  return repository.removeVariant(variantId)
 }
