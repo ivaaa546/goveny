@@ -1,13 +1,16 @@
 import 'dotenv/config'
 import { PrismaClient, EntityStatus, ShippingType, PaymentMethod, OrderStatus } from '@prisma/client'
 
-const baseUrl = process.env.DATABASE_URL || ''
+// Recrear el esquema requiere el usuario dueño, no el usuario limitado de la aplicación.
+const baseUrl = process.env.DATABASE_URL_MIGRATIONS || process.env.DATABASE_URL || ''
 const testUrl = baseUrl.includes('?') 
   ? `${baseUrl}&schema=test_isolated`
   : `${baseUrl}?schema=test_isolated`
 
 // Las pruebas automatizadas deben cargar el Prisma singleton de la app contra el schema aislado.
 process.env.DATABASE_URL = testUrl
+// Prisma migra usando directUrl: debe apuntar al mismo esquema aislado.
+process.env.DATABASE_URL_MIGRATIONS = testUrl
 
 // Cliente raíz en public para reiniciar el schema
 const rootPrisma = new PrismaClient({
@@ -208,7 +211,7 @@ export async function resetAndSeedIsolatedDb(force = false) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       execSync(
-        `DATABASE_URL="${testUrl}" npx prisma migrate deploy`,
+        `DATABASE_URL="${testUrl}" DATABASE_URL_MIGRATIONS="${testUrl}" npx prisma migrate deploy`,
         { stdio: 'inherit' }
       )
       break

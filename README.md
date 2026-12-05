@@ -10,8 +10,8 @@ la API que ambas comparten.
 
 ## Inicio rápido
 
-Requisitos: **Node.js 22**, **pnpm 11** y **PostgreSQL** (el usuario de `DATABASE_URL`
-debe poder crear la extensión `pg_trgm`).
+Requisitos: **Node.js 22**, **pnpm 11** y **PostgreSQL** (el usuario de
+`DATABASE_URL_MIGRATIONS` debe poder crear la extensión `pg_trgm`).
 
 1. Instala las dependencias desde la raíz del repositorio:
 
@@ -22,7 +22,9 @@ debe poder crear la extensión `pg_trgm`).
 2. Crea `apps/back/.env` y `apps/front/.env.local` a partir de sus archivos `.env.example`
    (las variables están en [Variables de entorno](#variables-de-entorno)).
 
-3. Crea el esquema de la base de datos, genera el cliente de Prisma y carga los datos de
+3. [Crea los roles de la base de datos](#roles-de-la-base-de-datos).
+
+4. Crea el esquema de la base de datos, genera el cliente de Prisma y carga los datos de
    ejemplo:
 
    ```bash
@@ -33,7 +35,7 @@ debe poder crear la extensión `pg_trgm`).
    pnpm --filter back-ecommerce seed
    ```
 
-4. Inicia la API y la aplicación web, cada una en su propia terminal:
+5. Inicia la API y la aplicación web, cada una en su propia terminal:
 
    ```bash
    pnpm dev:back
@@ -43,12 +45,32 @@ debe poder crear la extensión `pg_trgm`).
    pnpm dev:front
    ```
 
-5. Abre la tienda en <http://localhost:3000> y el panel de administración en
+6. Abre la tienda en <http://localhost:3000> y el panel de administración en
    <http://localhost:3000/admin>. La API responde en <http://localhost:3001/api>.
 
 El seed crea la única cuenta de administrador con `ADMIN_EMAIL` y `ADMIN_PASSWORD`. Si no
 están definidas, usa valores por defecto de desarrollo que están en
 `apps/back/prisma/seed.ts`: defínelas siempre fuera del entorno local.
+
+## Roles de la base de datos
+
+La API se conecta con un usuario que no puede modificar el esquema:
+
+| Rol | Lo usa | Puede |
+| --- | --- | --- |
+| `goveny_admin` | Migraciones y pruebas | Crear, modificar y borrar tablas |
+| `goveny_app` | API y seed | Leer, insertar, actualizar y borrar datos |
+
+`apps/back/prisma/setup-roles.sql` crea ambos roles sin contraseña. Ejecútalo como
+superusuario sobre una base vacía, antes de la primera migración:
+
+```bash
+psql -U <superusuario> -d <base> -f apps/back/prisma/setup-roles.sql
+```
+
+Define las contraseñas con `\password goveny_admin` y `\password goveny_app` dentro de
+`psql`. Vuelve a ejecutar el script después de la primera migración para quitarle a
+`goveny_app` el acceso al historial de migraciones.
 
 ## Estructura del repositorio
 
@@ -95,12 +117,13 @@ Cada app tiene su propio archivo. Nunca los subas al repositorio.
 
 El servidor y el seed también leen `apps/back/.env.local`, que tiene prioridad sobre `.env`;
 las variables del shell ganan sobre ambos. Los comandos de Prisma y
-`scripts/setup-test-db.ts` solo leen `.env`, así que si defines `DATABASE_URL` en
+`scripts/setup-test-db.ts` solo leen `.env`, así que si defines las URL de la base en
 `.env.local` pueden apuntar a otra base.
 
 | Variable | Obligatoria | Uso |
 | --- | --- | --- |
-| `DATABASE_URL` | Sí | Cadena de conexión de PostgreSQL |
+| `DATABASE_URL` | Sí | Conexión de la aplicación (`goveny_app`) |
+| `DATABASE_URL_MIGRATIONS` | Migraciones y pruebas | Conexión del dueño del esquema (`goveny_admin`) |
 | `JWT_SECRET` | Sí | Firma los tokens de sesión del administrador |
 | `CLOUDINARY_CLOUD_NAME` | Sí | Cuenta de Cloudinary para las imágenes de productos |
 | `CLOUDINARY_API_KEY` | Sí | Credenciales de Cloudinary |
@@ -157,7 +180,7 @@ pnpm test
 ```
 
 Las pruebas de integración de la API usan un esquema aparte, `test_isolated`, dentro de la
-base de datos de `DATABASE_URL`, y lo reinician antes de ejecutarse: nunca tocan el esquema
+base de datos de `DATABASE_URL_MIGRATIONS`, y lo reinician antes de ejecutarse: nunca tocan el esquema
 `public`, pero necesitan que esa base de datos esté disponible.
 
 ## Notas de despliegue
@@ -171,7 +194,5 @@ base de datos de `DATABASE_URL`, y lo reinician antes de ejecutarse: nunca tocan
 
 ## Problemas conocidos
 
-- `apps/back/.gitignore` ignora `prisma/migrations/`, así que las migraciones solo existen
-  en la máquina que las creó. Súbelas al repositorio antes de desplegar en otro entorno.
 - `@prisma/client` está en `devDependencies` de `apps/back`: una instalación que omita las
   dependencias de desarrollo deja a la API sin su cliente de base de datos.
