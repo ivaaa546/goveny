@@ -1,4 +1,4 @@
-import { describe, it, before, after } from 'node:test'
+import { describe, it, before, after, mock } from 'node:test'
 import assert from 'node:assert/strict'
 import jwt from 'jsonwebtoken'
 import type { FastifyInstance } from 'fastify'
@@ -30,7 +30,12 @@ describe('Base de Fastify', () => {
   })
 
   const postJson = (payload: string, contentType = 'application/json') =>
-    app.inject({ method: 'POST', url: '/probe/body', headers: { 'content-type': contentType }, payload })
+    app.inject({
+      method: 'POST',
+      url: '/probe/body',
+      headers: { 'content-type': contentType, 'content-length': String(Buffer.byteLength(payload)) },
+      payload,
+    })
 
   it('responde el health check, con o sin barra final', async () => {
     for (const url of ['/health', '/health/', '/HEALTH']) {
@@ -65,6 +70,30 @@ describe('Base de Fastify', () => {
     const res = await postJson('')
     assert.equal(res.statusCode, 200)
     assert.deepEqual(res.json(), { body: {} })
+  })
+
+  it('deja el body sin definir si no se envía longitud', async () => {
+    const res = await app.inject({ method: 'POST', url: '/probe/body', headers: { 'content-type': 'application/json' } })
+    assert.equal(res.statusCode, 200)
+    assert.deepEqual(res.json(), { body: null })
+  })
+
+  it('conserva el mensaje de un JSON mal formado', async () => {
+    const res = await postJson('{ broken')
+    assert.match(res.json().message, /position 2/)
+  })
+
+  it('no escribe fragmentos del body en el log ante un JSON mal formado', async () => {
+    const log = mock.method(console, 'error', () => {})
+    try {
+      const res = await postJson('{"password": secreto123}')
+      assert.equal(res.statusCode, 400)
+      const registrado = log.mock.calls.map((llamada) => llamada.arguments.join(' ')).join('\n')
+      assert.match(registrado, /400 \(INVALID_INPUT\) - JSON mal formado/)
+      assert.doesNotMatch(registrado, /secret|password/)
+    } finally {
+      log.mock.restore()
+    }
   })
 
   it('ignora un body que no es JSON', async () => {
@@ -113,6 +142,12 @@ describe('Base de Fastify', () => {
       assert.equal(res.json().code, 'UNAUTHORIZED')
       assert.equal(res.json().details.reason, reason)
     }
+  })
+
+  it('exige token antes de informar una URL mal codificada en rutas admin', async () => {
+    const res = await app.inject({ url: '/api/admin/orders/%zz' })
+    assert.equal(res.statusCode, 401)
+    assert.equal(res.json().details.reason, 'MISSING_TOKEN')
   })
 
   it('exige token en cualquier ruta bajo un prefijo admin', async () => {

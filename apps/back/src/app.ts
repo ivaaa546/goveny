@@ -1,7 +1,7 @@
 import './lib/env'
 import Fastify, { type FastifyInstance } from 'fastify'
 import cors from '@fastify/cors'
-import { errorHandler } from './plugins/error-handler'
+import { errorHandler, frameworkErrorHandler } from './plugins/error-handler'
 import { registerBodyParsers } from './plugins/body-parser'
 import { authRoutes } from './modules/auth/auth.routes'
 import { categoriesRoutes, categoriesAdminRoutes } from './modules/categories/categories.routes'
@@ -14,6 +14,7 @@ import { inventoryAdminRoutes } from './modules/inventory/inventory.routes'
 export function buildApp(): FastifyInstance {
   const app = Fastify({
     bodyLimit: 100 * 1024,
+    frameworkErrors: frameworkErrorHandler,
     // Los slugs salen de los nombres: un parámetro puede superar el límite de 100 caracteres.
     routerOptions: { ignoreTrailingSlash: true, caseSensitive: false, maxParamLength: 2048 },
   })

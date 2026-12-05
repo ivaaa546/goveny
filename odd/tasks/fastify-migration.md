@@ -17,8 +17,8 @@ Branch: `feat/fastify-migration` · Delivery: ask-on-risk · Runner: `pnpm --fil
 
 - T1 · S1 · contract tests · inline · done: 149/149 tests and typecheck pass · commit "test(back): pin the HTTP contract before the Fastify migration"
 - T2 · S2, S4 · Fastify base · inline · done: 160/160 tests, typecheck and build pass · commit "feat(back): add the Fastify base alongside Express"
-- T3 · S3, S4 · modules · inline · done: 164/164 tests, typecheck, build and server smoke check pass · commit pending (run by the user)
-- T4 · S5 · cleanup · pending (not yet authorized)
+- T3 · S3, S4 · modules · inline · done: 164/164 tests, typecheck, build and server smoke check pass · commit 3bea931
+- T4 · S5 · cleanup and parity fixes · inline · done: 173/173 tests, typecheck and build pass · commit pending (run by the user)
 - T5 · S6 · repositories · pending (not yet authorized)
 
 ## Log
@@ -33,3 +33,7 @@ Branch: `feat/fastify-migration` · Delivery: ask-on-risk · Runner: `pnpm --fil
 - L8 (2026-12-04): "continua con la fase 2, despues de cada fase terminas con un commit en español no lo ejecutaras tu, tu solo me lo daras para que yo copie y pegue"
 - L9 (2026-12-04): "veo que hay partes del codigo lo pones en inges, tiene que ser en español" — comments, messages and test titles in Spanish.
 - L10: Express app and middlewares removed in T3; `express`, `cors`, `multer` dependencies and the README remain for T4. A successful Cloudinary upload is not covered by tests.
+- L11 (2026-12-04): "arranca la fase 3, los comiiit tiene que ser un poco más extensos"
+- L12: Independent verifier found no admin auth bypass and blockers B1-B5 (upload connection leak, framework error format, nameless file, error messages, body without Content-Length). Two correction batches applied; the last upload cases are covered by tests in `src/http-parity.test.ts` and were not rechecked by the verifier.
+- L13: Accepted differences: message for non-object JSON; bad-URL responses lack the CORS header; no ETag; unmatched admin path in another case returns 404.
+- L14 (2026-12-04): "Sí, corregilo" — malformed JSON no longer writes body fragments to the log; part of the pending T4 commit.
