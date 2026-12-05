@@ -198,11 +198,11 @@ si un cambio lo rompe, revisa primero si la aplicación web depende de ese compo
   directorio raíz del proyecto) y apunta `NEXT_PUBLIC_API_URL` a la API desplegada.
 - **API**: instala desde la raíz del repositorio, compila con
   `pnpm --filter back-ecommerce build` e iníciala con `pnpm --filter back-ecommerce start`.
+  La CLI `prisma` es una dependencia de desarrollo: genera el cliente
+  (`pnpm --filter back-ecommerce db:generate`) antes de descartar esas dependencias.
 - **Base de datos**: aplica las migraciones con `prisma migrate deploy`, no con
   `migrate dev`.
 
 ## Problemas conocidos
 
 - Subir una imagen de más de 5 MB responde 500 en lugar de un error de validación.
-- `@prisma/client` está en `devDependencies` de `apps/back`: una instalación que omita las
-  dependencias de desarrollo deja a la API sin su cliente de base de datos.
