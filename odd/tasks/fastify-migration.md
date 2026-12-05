@@ -1,0 +1,28 @@
+# Fastify migration
+
+Objective: replace the Express HTTP layer in `apps/back` with Fastify without changing the API contract.
+Branch: `feat/fastify-migration` · Delivery: ask-on-risk · Runner: `pnpm --filter back-ecommerce test`
+
+## Specs
+
+- S1: HTTP contract tests for every current endpoint (status and body) pass against Express.
+- S2: Fastify base: `/health` answers and errors keep `{ code, message, details }`.
+- S3: Routes and controllers migrate in order: `categories`, `settings`, `auth`, `products`, `uploads`, `inventory`, `orders`.
+- S4: Keep `MISSING_TOKEN`, `INVALID_TOKEN`, `TOKEN_EXPIRED`; trailing slashes keep working; body limit stays 100 KB.
+- S5: Remove Express, `cors`, `multer`; update README; typecheck, build and tests pass.
+- S6: Services stop calling Prisma directly (repository layer), module by module.
+- Out of scope: Prisma and database schema changes.
+
+## Tasks
+
+- T1 · S1 · contract tests · inline · done: 149/149 tests and typecheck pass · commit "test(back): pin the HTTP contract before the Fastify migration"
+- T2 · S2, S4 · Fastify base · pending (not yet authorized)
+- T3 · S3, S4 · modules · pending (not yet authorized)
+- T4 · S5 · cleanup · pending (not yet authorized)
+- T5 · S6 · repositories · pending (not yet authorized)
+
+## Log
+
+- L1 (2026-12-04): "Sí, armá el plan" (migration from Express to Fastify).
+- L2 (2026-12-04): "Sí, arrancá la fase 0".
+- L3: Test setup drops and recreates schema `test_isolated` on the database configured in `.env`; the target was not verified by the agent.
