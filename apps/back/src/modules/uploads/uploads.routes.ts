@@ -1,11 +1,16 @@
-import { Router } from 'express'
-import multer from 'multer'
+import type { FastifyInstance } from 'fastify'
+import multipart from '@fastify/multipart'
 import * as ctrl from './uploads.controller'
-import { authMiddleware } from '../../middlewares/auth.middleware'
+import { protectAdminRoutes } from '../../plugins/auth'
 
-const storage = multer.memoryStorage()
-const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } }) // 5MB max
+export async function uploadsRoutes(app: FastifyInstance) {
+  // El controlador revisa el límite: si el plugin lanzara el error, interrumpiría la lectura
+  // y un archivo descartado podría cambiar la respuesta.
+  await app.register(multipart, {
+    limits: { fileSize: 5 * 1024 * 1024 }, // máximo 5 MB
+    throwFileSizeLimit: false,
+  })
+  protectAdminRoutes(app)
 
-export const uploadsRouter: Router = Router()
-uploadsRouter.use(authMiddleware)
-uploadsRouter.post('/', upload.single('file'), ctrl.upload)
+  app.post('/', ctrl.upload)
+}

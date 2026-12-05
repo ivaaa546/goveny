@@ -76,7 +76,7 @@ Define las contraseñas con `\password goveny_admin` y `\password goveny_app` de
 
 | Ruta | Paquete | Qué es |
 | --- | --- | --- |
-| `apps/back` | `back-ecommerce` | API REST: Express 5, Prisma 5, PostgreSQL |
+| `apps/back` | `back-ecommerce` | API REST: Fastify 5, Prisma 5, PostgreSQL |
 | `apps/front` | `front-ecommerce` | Tienda y panel de administración: Next.js 14 (App Router), Tailwind, Zustand |
 | `packages/shared` | `@ecommerce/shared` | Tipos del contrato de la API usados por ambas apps (solo tipos) |
 | `docs` | — | Plan de desarrollo y alcance del MVP (`docs/plan-desarrollo.md`) |
@@ -85,10 +85,10 @@ Define las contraseñas con `\password goveny_admin` y `\password goveny_app` de
 
 | Área | Tecnología |
 | --- | --- |
-| API | Node.js, Express 5, TypeScript |
+| API | Node.js, Fastify 5, TypeScript |
 | Base de datos | PostgreSQL con Prisma 5 (`pg_trgm` para búsqueda aproximada de productos) |
 | Autenticación | JWT para el administrador, contraseñas cifradas con bcrypt |
-| Imágenes | Multer para la subida, almacenamiento en Cloudinary |
+| Imágenes | `@fastify/multipart` para la subida, almacenamiento en Cloudinary |
 | Web | Next.js 14, React 18, Tailwind CSS 3, Zustand (carrito persistente) |
 | Pruebas | Test runner de Node.js (`node --test`, a través de `tsx` en la API) |
 
@@ -158,6 +158,12 @@ administrador.
 | `/api/admin/settings` | Admin | Configuración de la tienda y campañas |
 | `/api/admin/uploads` | Admin | Subida de imágenes a Cloudinary |
 
+## Arquitectura de la API
+
+Cada módulo de `apps/back/src/modules` se divide en tres capas: `routes` y `controller` (HTTP),
+`service` (reglas de negocio) y `repository` (consultas de Prisma). Los servicios no usan Prisma
+directamente; `src/architecture.test.ts` lo comprueba.
+
 ## Contrato compartido
 
 Los tipos de la API de pedidos (`OrderStatus`, `AuthoritativeOrderResponse` y relacionados)
@@ -183,16 +189,20 @@ Las pruebas de integración de la API usan un esquema aparte, `test_isolated`, d
 base de datos de `DATABASE_URL_MIGRATIONS`, y lo reinician antes de ejecutarse: nunca tocan el esquema
 `public`, pero necesitan que esa base de datos esté disponible.
 
+`apps/back/src/http-contract.test.ts` fija los códigos y el formato de las respuestas de la API:
+si un cambio lo rompe, revisa primero si la aplicación web depende de ese comportamiento.
+
 ## Notas de despliegue
 
 - **Aplicación web**: despliega `apps/front` (en Vercel, configura `apps/front` como
   directorio raíz del proyecto) y apunta `NEXT_PUBLIC_API_URL` a la API desplegada.
 - **API**: instala desde la raíz del repositorio, compila con
   `pnpm --filter back-ecommerce build` e iníciala con `pnpm --filter back-ecommerce start`.
+  La CLI `prisma` es una dependencia de desarrollo: genera el cliente
+  (`pnpm --filter back-ecommerce db:generate`) antes de descartar esas dependencias.
 - **Base de datos**: aplica las migraciones con `prisma migrate deploy`, no con
   `migrate dev`.
 
 ## Problemas conocidos
 
-- `@prisma/client` está en `devDependencies` de `apps/back`: una instalación que omita las
-  dependencias de desarrollo deja a la API sin su cliente de base de datos.
+- Subir una imagen de más de 5 MB responde 500 en lugar de un error de validación.

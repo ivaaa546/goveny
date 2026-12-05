@@ -1,13 +1,13 @@
-import { Router } from 'express'
+import type { FastifyInstance } from 'fastify'
 import * as ctrl from './inventory.controller'
-import { authMiddleware } from '../../middlewares/auth.middleware'
+import { protectAdminRoutes } from '../../plugins/auth'
 
-export const inventoryAdminRouter: Router = Router()
+export async function inventoryAdminRoutes(app: FastifyInstance) {
+  // Todas las rutas administrativas de inventario requieren autenticación (RNF-003)
+  protectAdminRoutes(app)
 
-// Todas las rutas administrativas de inventario requieren autenticación (RNF-003)
-inventoryAdminRouter.use(authMiddleware)
-
-inventoryAdminRouter.get('/', ctrl.list)
-inventoryAdminRouter.get('/:inventoryItemId', ctrl.getById)
-inventoryAdminRouter.get('/:inventoryItemId/movements', ctrl.getMovements)
-inventoryAdminRouter.post('/:inventoryItemId/adjustments', ctrl.adjust)
+  app.get('/', ctrl.list)
+  app.get('/:inventoryItemId', ctrl.getById)
+  app.get('/:inventoryItemId/movements', ctrl.getMovements)
+  app.post('/:inventoryItemId/adjustments', ctrl.adjust)
+}

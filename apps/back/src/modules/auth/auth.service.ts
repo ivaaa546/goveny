@@ -1,10 +1,10 @@
-import { prisma } from '../../lib/prisma'
+import * as repository from './auth.repository'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import { AppError } from '../../lib/errors'
 
 export async function login(email: string, password: string) {
-  const admin = await prisma.admin.findUnique({ where: { email } })
+  const admin = await repository.findAdminByEmail(email)
 
   if (!admin) {
     throw AppError.unauthorized('Credenciales inválidas')

@@ -1,17 +1,20 @@
-import { Router } from 'express'
+import type { FastifyInstance } from 'fastify'
 import * as ctrl from './settings.controller'
-import { authMiddleware } from '../../middlewares/auth.middleware'
+import { protectAdminRoutes } from '../../plugins/auth'
 
-export const settingsRouter: Router = Router()
-settingsRouter.get('/', ctrl.getSettings)
+export async function settingsRoutes(app: FastifyInstance) {
+  app.get('/', ctrl.getSettings)
+}
 
-export const settingsAdminRouter: Router = Router()
-settingsAdminRouter.use(authMiddleware)
-settingsAdminRouter.put('/shipping', ctrl.updateShipping)
-settingsAdminRouter.put('/store-name', ctrl.updateStoreName)
-settingsAdminRouter.put('/logo', ctrl.updateLogo)
-settingsAdminRouter.put('/footer', ctrl.updateFooter)
-settingsAdminRouter.put('/meta-pixel', ctrl.updateMetaPixel)
-settingsAdminRouter.put('/quick-links', ctrl.updateQuickLinks)
-settingsAdminRouter.put('/banner', ctrl.updateBanner) // Legacy
-settingsAdminRouter.put('/banners', ctrl.updateBannerSlider)
+export async function settingsAdminRoutes(app: FastifyInstance) {
+  protectAdminRoutes(app)
+
+  app.put('/shipping', ctrl.updateShipping)
+  app.put('/store-name', ctrl.updateStoreName)
+  app.put('/logo', ctrl.updateLogo)
+  app.put('/footer', ctrl.updateFooter)
+  app.put('/meta-pixel', ctrl.updateMetaPixel)
+  app.put('/quick-links', ctrl.updateQuickLinks)
+  app.put('/banner', ctrl.updateBanner) // Legacy
+  app.put('/banners', ctrl.updateBannerSlider)
+}
