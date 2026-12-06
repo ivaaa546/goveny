@@ -35,26 +35,39 @@ function asList(value: unknown, message: string): Record<string, unknown>[] {
   return value.map(asObject)
 }
 
+// Antepone la posición al mensaje para saber qué elemento corregir.
+function atPosition<T>(label: string, index: number, validate: () => T): T {
+  try {
+    return validate()
+  } catch (err) {
+    if (!(err instanceof AppError)) throw err
+    throw AppError.badRequest(`${label} ${index + 1}: ${err.message}`)
+  }
+}
+
 export function validateQuickLinks(value: unknown) {
-  return asList(value, 'El formato de enlaces rápidos debe ser una lista')
-    .map((link) => ({ ...link, url: validateUrl(link.url) }))
+  return asList(value, 'El formato de enlaces rápidos debe ser una lista').map((link, index) =>
+    atPosition('Enlace rápido', index, () => ({ ...link, url: validateUrl(link.url) })),
+  )
 }
 
 function requiredImage(value: unknown): string {
   const url = validateUrl(value)
-  if (url === '' || url === '#') throw AppError.badRequest('Cada banner necesita una imagen')
+  if (url === '' || url === '#') throw AppError.badRequest('Falta la imagen')
   return url
 }
 
 const optionalUrl = (value: unknown) => (value ? validateUrl(value) : undefined)
 
 export function validateBanners(value: unknown) {
-  return asList(value, 'El formato de banners debe ser una lista').map((banner) => ({
-    ...banner,
-    imageUrl: requiredImage(banner.imageUrl),
-    text: banner.text as string | undefined,
-    linkUrl: optionalUrl(banner.linkUrl),
-  }))
+  return asList(value, 'El formato de banners debe ser una lista').map((banner, index) =>
+    atPosition('Banner', index, () => ({
+      ...banner,
+      imageUrl: requiredImage(banner.imageUrl),
+      text: banner.text as string | undefined,
+      linkUrl: optionalUrl(banner.linkUrl),
+    })),
+  )
 }
 
 // El banner anterior actualiza solo lo que recibe.

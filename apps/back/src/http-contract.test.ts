@@ -63,6 +63,9 @@ async function createOrder() {
 describe('Contrato HTTP', () => {
   before(async () => {
     process.env.JWT_SECRET = jwtSecret
+    // El resultado no debe depender de la configuración de despliegue del entorno.
+    delete process.env.CORS_ORIGIN
+    delete process.env.TRUST_PROXY
     await resetAndSeedIsolatedDb(true)
     const admin = await testPrisma.admin.create({
       data: { email: ADMIN_EMAIL, passwordHash: await bcrypt.hash(ADMIN_PASSWORD, 4) },
@@ -316,6 +319,23 @@ describe('Contrato HTTP', () => {
         const res = await call('PUT', `/api/admin/settings/${name}`, { auth: true, body })
         assert.equal(res.status, 200)
         check(res.body)
+      })
+    }
+
+    const unsafe = 'javascript:alert(1)'
+    const rejected: Array<[string, unknown]> = [
+      ['logo', { logoUrl: unsafe }],
+      ['meta-pixel', { metaPixelId: "1');alert(1);//" }],
+      ['quick-links', { active: true, links: [{ text: 'A', url: unsafe }] }],
+      ['banner', { linkUrl: unsafe }],
+      ['banners', { banners: [{ imageUrl: unsafe }] }],
+    ]
+
+    for (const [name, body] of rejected) {
+      it(`rechaza un valor inseguro en ${name} sin guardar nada`, async () => {
+        const before = (await call('GET', '/api/settings')).body
+        assertError(await call('PUT', `/api/admin/settings/${name}`, { auth: true, body }), 400, 'INVALID_INPUT')
+        assert.deepEqual((await call('GET', '/api/settings')).body, before)
       })
     }
 

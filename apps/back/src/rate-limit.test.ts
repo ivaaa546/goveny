@@ -1,4 +1,4 @@
-import { describe, it } from 'node:test'
+import { describe, it, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { buildApp } from './app'
 
@@ -7,6 +7,12 @@ const post = (app: ReturnType<typeof buildApp>, url: string, remoteAddress = '10
   app.inject({ method: 'POST', url, payload: {}, remoteAddress, headers: { origin: 'http://localhost:3000' } })
 
 describe('Límite de solicitudes', () => {
+  // El resultado no debe depender de la configuración de despliegue del entorno.
+  before(() => {
+    delete process.env.CORS_ORIGIN
+    delete process.env.TRUST_PROXY
+  })
+
   for (const [name, url, max] of [['el login', '/api/auth/login', 10], ['los pedidos', '/api/orders', 20]] as const) {
     it(`limita ${name} a ${max} solicitudes por IP`, async () => {
       const app = buildApp()

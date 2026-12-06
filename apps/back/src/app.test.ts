@@ -12,6 +12,9 @@ let app: FastifyInstance
 describe('Base de Fastify', () => {
   before(async () => {
     process.env.JWT_SECRET = jwtSecret
+    // El resultado no debe depender de la configuración de despliegue del entorno.
+    delete process.env.CORS_ORIGIN
+    delete process.env.TRUST_PROXY
     app = buildApp()
     app.post('/probe/body', async (request) => ({ body: request.body ?? null }))
     app.get('/probe/param/:id', async (request) => request.params)

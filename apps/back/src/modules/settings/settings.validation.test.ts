@@ -57,6 +57,19 @@ describe('Validación de la configuración', () => {
     assert.throws(() => validateBanners([{ ...banners[0], linkUrl: 'javascript:alert(1)' }]), badRequest)
   })
 
+  it('indica qué elemento de la lista está mal', () => {
+    const links = [{ url: '/' }, { url: 'http://example.com' }]
+    assert.throws(() => validateQuickLinks(links), {
+      message: 'Enlace rápido 2: La URL debe empezar con https:// o ser una ruta interna',
+    })
+    const image = 'https://example.com/b.jpg'
+    assert.throws(() => validateBanners([{ imageUrl: image }, {}]), {
+      message: 'Banner 2: La URL debe empezar con https:// o ser una ruta interna',
+    })
+    assert.throws(() => validateBanners([{ imageUrl: '' }]), { message: 'Banner 1: Falta la imagen' })
+    assert.throws(() => validateBanners([{ imageUrl: image, linkUrl: 'www.example.com' }]), /^AppError: Banner 1: /)
+  })
+
   it('en el banner anterior valida solo los campos enviados', () => {
     assert.deepEqual(validateBanner({ text: 'Legacy' }), { text: 'Legacy' })
     assert.throws(() => validateBanner({ linkUrl: 'javascript:alert(1)' }), badRequest)

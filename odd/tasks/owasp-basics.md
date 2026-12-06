@@ -19,6 +19,7 @@ Branch: `feat/owasp-basico` · Delivery: ask-on-risk · Runner: `pnpm --filter b
 - T1 · S1, S2 · inline · done: RED 2 fail, GREEN · uncommitted
 - T2 · S3, S4, S6 · inline · done: RED, GREEN · uncommitted
 - T3 · S5 · inline · done: RED 3 fail, GREEN · uncommitted
+- T4 · S1, S5, S6 · inline · done: review follow-ups (startup warnings, request-level rejection tests, deterministic env, positioned errors) · uncommitted
 
 ## Log
 
@@ -27,3 +28,4 @@ Branch: `feat/owasp-basico` · Delivery: ask-on-risk · Runner: `pnpm --filter b
 - Finding: Fastify 5.12 trusts no proxy for a numeric trustProxy, so `TRUST_PROXY` is an IP/CIDR list.
 - Concurrent work not part of this feature is in the tree (frontend style files and `tests/style-consistency.test.mjs`); T-034 frontend test already fails on HEAD.
 - Independent verifier: S1-S6 met, no blockers; its probes added as tests. Native review pending: concurrent changes share the working tree, so run it on the committed range.
+- L2: after the native review of eacdaae (approved): "Sí, corregí 1 al 4".
