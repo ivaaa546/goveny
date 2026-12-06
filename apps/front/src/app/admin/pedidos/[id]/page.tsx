@@ -137,7 +137,7 @@ export default function AdminOrderDetail({ params }: { params: { id: string } })
     <div className="max-w-4xl">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <div>
-          <Link href="/admin/pedidos" className="text-sm text-gray-500 hover:text-accent">&larr; Volver a Pedidos</Link>
+          <Link href="/admin/pedidos" className="text-sm text-neutral-500 hover:text-accent">&larr; Volver a Pedidos</Link>
           <h1 className="text-3xl font-bold text-primary mt-2">Pedido {order.orderNumber}</h1>
         </div>
         <div className="text-right">
@@ -187,14 +187,14 @@ export default function AdminOrderDetail({ params }: { params: { id: string } })
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-        <div className="bg-white border border-gray-200 rounded-xl p-6">
+        <div className="bg-white border border-neutral-200 rounded-xl p-6">
           <h2 className="font-bold text-lg mb-4 text-primary">Cliente</h2>
           <p><strong>Nombre:</strong> {order.customerName}</p>
           <p><strong>Teléfono:</strong> {order.customerPhone}</p>
           {order.customerEmail && <p><strong>Email:</strong> {order.customerEmail}</p>}
         </div>
 
-        <div className="bg-white border border-gray-200 rounded-xl p-6">
+        <div className="bg-white border border-neutral-200 rounded-xl p-6">
           <h2 className="font-bold text-lg mb-4 text-primary">Dirección de Entrega</h2>
           <p><strong>Depto/Muni:</strong> {order.department}, {order.municipality}</p>
           <p><strong>Dirección:</strong> {order.exactAddress}</p>
@@ -202,9 +202,9 @@ export default function AdminOrderDetail({ params }: { params: { id: string } })
         </div>
       </div>
 
-      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
+      <div className="bg-white border border-neutral-200 rounded-xl overflow-x-auto">
         <table className="w-full text-left">
-          <thead className="bg-gray-50 border-b border-gray-200">
+          <thead className="bg-neutral-50 border-b border-neutral-200">
             <tr>
               <th className="p-4">Producto</th>
               <th className="p-4">Precio U.</th>
@@ -214,10 +214,10 @@ export default function AdminOrderDetail({ params }: { params: { id: string } })
           </thead>
           <tbody>
             {order.items.map((item: any) => (
-              <tr key={item.id} className="border-b border-gray-100 last:border-0">
+              <tr key={item.id} className="border-b border-neutral-100 last:border-0">
                 <td className="p-4">
-                  <span className="font-medium text-gray-900 block">{item.productName}</span>
-                  {item.sku && <span className="text-xs text-gray-500 font-mono">SKU: {item.sku}</span>}
+                  <span className="font-medium text-neutral-900 block">{item.productName}</span>
+                  {item.sku && <span className="text-xs text-neutral-500 font-mono">SKU: {item.sku}</span>}
                 </td>
                 <td className="p-4">Q {parseFloat(item.unitPrice).toFixed(2)}</td>
                 <td className="p-4">{item.quantity}</td>
@@ -226,8 +226,8 @@ export default function AdminOrderDetail({ params }: { params: { id: string } })
             ))}
           </tbody>
         </table>
-        <div className="bg-gray-50 p-6 border-t border-gray-200 text-right">
-          <p className="text-gray-600 mb-2">Envío: Q {parseFloat(order.shippingCost).toFixed(2)}</p>
+        <div className="bg-neutral-50 p-6 border-t border-neutral-200 text-right">
+          <p className="text-neutral-600 mb-2">Envío: Q {parseFloat(order.shippingCost).toFixed(2)}</p>
           <p className="text-xl font-bold text-primary">Total: Q {parseFloat(order.total).toFixed(2)}</p>
         </div>
       </div>

@@ -10,6 +10,8 @@ colors:
   neutral-100: "#F5F5F5"
   neutral-200: "#E5E5E5"
   neutral-500: "#737373"
+  success: "#059669"
+  warning: "#D97706"
   error: "#DC2626"
 typography:
   display:
@@ -125,13 +127,18 @@ The interface uses black and neutral tones; color in merchandise is preserved.
 - **Neutral border:** product cards and section divisions.
 - **Muted neutral:** supporting descriptions and category labels.
 
-Red remains semantic for error messages and destructive controls, including the shared danger button and danger badge. Legacy gray utilities supply additional neutral shades; they are not separate brand accents.
+### Semantic Status
+- **Success (`emerald-*`):** healthy stock, confirmed checkout, positive inventory adjustments, and save confirmations.
+- **Warning (`amber-*`):** low stock, reserved stock, pending verification, and recoverable warnings.
+- **Error (`red-*`):** out-of-stock states, validation errors, and destructive controls (including the shared danger button and danger badge).
 
-**The Monochrome Interface Rule.** Keep interface accents black and white while preserving original photo and banner colors and semantic red errors.
+All neutral surfaces, borders, and typography use Tailwind's `neutral-*` scale exclusively (no `gray-*` or `zinc-*` drift).
+
+**The Monochrome Brand Rule.** Keep brand chrome, navigation, and primary actions strictly black and white; restrict color to product photography, configured banners, and bounded semantic statuses (`emerald`, `amber`, `red`). Never introduce blue interface accents.
 
 ## Typography
 
-**Display Font:** Geist (sans-serif fallback), loaded with `next/font/google` in `src/app/layout.tsx`.
+**Display Font:** Geist (sans-serif fallback), loaded with `geist/font/sans` in `src/app/layout.tsx`.
 **Body Font:** Geist (same fallback).
 
 ### Hierarchy
@@ -169,7 +176,7 @@ Product cards use 12px corners, while the hero and banner wrapper use 16px. Shar
 
 ### Cards / Containers
 
-`src/components/features/ProductCard.tsx` owns the 12px bordered product article, square contained photograph, metadata, linked name and real prices. Image padding is 24/32px; content padding is 16/20px, with 24px in horizontal desktop cards. Hover darkens the border and scales the image. `src/components/ui/BadgeCard.tsx` also exports a generic 8px Card and rounded status badges; the generic Card is a distinct primitive.
+`src/components/features/ProductCard.tsx` owns the 12px bordered product article, contained photograph, metadata, linked name and real prices. Hover darkens the border and scales the image. `src/components/ui/BadgeCard.tsx` exports a generic 8px Card and semantic rounded badges (`default`/`info` neutral, `success` emerald, `warning` amber, `danger` red).
 
 ### Inputs / Fields
 

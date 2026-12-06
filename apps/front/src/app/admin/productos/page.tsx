@@ -115,17 +115,17 @@ export default function AdminProducts() {
         </div>
       </div>
 
-      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
+      <div className="bg-white border border-neutral-200 rounded-xl overflow-x-auto">
         <table className="w-full text-left border-collapse text-sm">
-          <thead className="bg-gray-50 border-b border-gray-200">
+          <thead className="bg-neutral-50 border-b border-neutral-200">
             <tr>
-              <th className="p-4 text-gray-600">Producto</th>
-              <th className="p-4 text-gray-600">Precio</th>
-              <th className="p-4 text-gray-600">Stock</th>
-              <th className="p-4 text-gray-600">Categoría</th>
-              <th className="p-4 text-gray-600">Estado</th>
-              <th className="p-4 text-gray-600">Destacado</th>
-              <th className="p-4 text-gray-600">Acciones</th>
+              <th className="p-4 text-neutral-600">Producto</th>
+              <th className="p-4 text-neutral-600">Precio</th>
+              <th className="p-4 text-neutral-600">Stock</th>
+              <th className="p-4 text-neutral-600">Categoría</th>
+              <th className="p-4 text-neutral-600">Estado</th>
+              <th className="p-4 text-neutral-600">Destacado</th>
+              <th className="p-4 text-neutral-600">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -137,7 +137,7 @@ export default function AdminProducts() {
                 : p.stock;
 
               return (
-                <tr key={p.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50 transition-colors">
+                <tr key={p.id} className="border-b border-neutral-100 last:border-0 hover:bg-neutral-50 transition-colors">
                   <td className="p-4 flex items-center gap-3">
                     <img src={p.imageUrl} alt={p.name} className="w-10 h-10 rounded-lg object-cover bg-neutral-100 border shrink-0" />
                     <span className="font-medium text-primary line-clamp-1">{p.name}</span>
@@ -174,7 +174,7 @@ export default function AdminProducts() {
                       <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                     </Link>
                   </td>
-                  <td className="p-4 text-gray-500 whitespace-nowrap">{p.category?.name || '—'}</td>
+                  <td className="p-4 text-neutral-500 whitespace-nowrap">{p.category?.name || '—'}</td>
                   <td className="p-4 whitespace-nowrap">
                     <button type="button" className="min-h-11" onClick={() => toggleStatus(p.id, p.status)} aria-label={`Cambiar estado de ${p.name}`}>
                       <Badge variant={p.status === 'ACTIVE' ? 'success' : 'default'}>{p.status}</Badge>
@@ -203,7 +203,7 @@ export default function AdminProducts() {
             })}
             {filteredProducts.length === 0 && (
               <tr>
-                <td colSpan={7} className="p-8 text-center text-gray-500">
+                <td colSpan={7} className="p-8 text-center text-neutral-500">
                   {search ? `No se encontraron productos que coincidan con "${search}".` : 'No hay productos registrados.'}
                 </td>
               </tr>

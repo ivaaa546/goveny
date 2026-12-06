@@ -108,21 +108,21 @@ export const AddToCartButton = ({
       {/* Selector de Cantidad compacto */}
       <div className="flex items-center justify-between sm:justify-start sm:space-x-4">
         <div className="flex items-center space-x-2">
-          <span className="text-gray-700 font-medium text-xs sm:text-sm">Cantidad:</span>
-          <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white shadow-2xs">
+          <span className="text-neutral-700 font-medium text-xs sm:text-sm">Cantidad:</span>
+          <div className="flex items-center border border-neutral-300 rounded-lg overflow-hidden bg-white shadow-sm">
             <button
               type="button"
-              className="w-11 h-11 flex items-center justify-center text-gray-600 hover:bg-gray-100 disabled:opacity-40 transition-colors font-medium text-base"
+              className="w-11 h-11 flex items-center justify-center text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 transition-colors font-medium text-base"
               onClick={() => setQuantity(Math.max(1, quantity - 1))}
               disabled={quantity <= 1}
               aria-label="Disminuir cantidad"
             >
               -
             </button>
-            <span className="px-3 py-0.5 border-x border-gray-200 min-w-[2.2rem] text-center font-semibold text-xs sm:text-sm">{quantity}</span>
+            <span className="px-3 py-0.5 border-x border-neutral-200 min-w-[2.2rem] text-center font-semibold text-xs sm:text-sm">{quantity}</span>
             <button
               type="button"
-              className="w-11 h-11 flex items-center justify-center text-gray-600 hover:bg-gray-100 disabled:opacity-40 transition-colors font-medium text-base"
+              className="w-11 h-11 flex items-center justify-center text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 transition-colors font-medium text-base"
               onClick={() => setQuantity(Math.min(Math.max(1, effectiveStock), quantity + 1))}
               disabled={isSelectionMissing || quantity >= effectiveStock}
               aria-label="Aumentar cantidad"
@@ -166,18 +166,18 @@ export const AddToCartButton = ({
           fullWidth
           disabled={isSelectionMissing || effectiveStock <= 0}
           onClick={handleAdd}
-          className={`border-gray-300 hover:bg-gray-50 text-gray-800 font-semibold py-3 sm:py-3.5 rounded-xl transition-all flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm md:text-base px-2 disabled:opacity-50 ${
+          className={`border-neutral-300 hover:bg-neutral-50 text-neutral-800 font-semibold py-3 sm:py-3.5 rounded-xl transition-all flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm md:text-base px-2 disabled:opacity-50 ${
             added ? 'bg-neutral-50 border-neutral-500 text-neutral-700' : ''
           }`}
         >
           {added ? (
             <>
-              <Check className="w-4 h-4 sm:w-5 sm:h-5 text-neutral-600 animate-in zoom-in duration-150 flex-shrink-0" />
+              <Check className="w-4 h-4 sm:w-5 sm:h-5 text-neutral-600 motion-panel flex-shrink-0" />
               <span className="truncate">¡Agregado!</span>
             </>
           ) : (
             <>
-              <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600 flex-shrink-0" />
+              <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 text-neutral-600 flex-shrink-0" />
               <span className="truncate">Agregar al carrito</span>
             </>
           )}

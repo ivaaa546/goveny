@@ -33,7 +33,7 @@ export default async function Navbar() {
   const hasSubNav = categories.length > 0 || (quickLinksActive && quickLinks && quickLinks.length > 0);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white shadow-xs">
+    <header className="sticky top-0 z-50 w-full border-b border-neutral-200 bg-white shadow-sm">
       {/* Barra Principal: Logo + Buscador Central + Acciones */}
       <div className="store-shell h-20 flex items-center justify-between gap-4 md:gap-8">
         {/* Logo */}
@@ -64,7 +64,7 @@ export default async function Navbar() {
 
       {/* Sub-navbar: Categorías y Enlaces Rápidos (Solo Desktop - Blanco) */}
       {hasSubNav && (
-        <div className="hidden md:block bg-white border-b border-gray-200 relative z-40">
+        <div className="hidden md:block bg-white border-b border-neutral-200 relative z-40">
           <div className="store-shell h-12 flex items-center overflow-x-auto md:overflow-visible hide-scrollbar">
             <NavbarCategories
               categories={categories}

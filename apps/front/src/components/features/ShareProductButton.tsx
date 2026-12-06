@@ -83,7 +83,7 @@ export default function ShareProductButton({
         title="Copiar enlace directo para anuncios"
         className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md transition-all border ${copied
           ? 'bg-neutral-50 text-neutral-700 border-neutral-200'
-          : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100 hover:text-primary shadow-2xs'
+          : 'bg-white text-neutral-700 border-neutral-200 hover:bg-neutral-100 hover:text-primary shadow-sm'
           }`}
       >
         {copied ? (
@@ -93,7 +93,7 @@ export default function ShareProductButton({
           </>
         ) : (
           <>
-            <Copy className="w-3.5 h-3.5 text-gray-500" />
+            <Copy className="w-3.5 h-3.5 text-neutral-500" />
             <span>Link</span>
           </>
         )}
@@ -107,17 +107,17 @@ export default function ShareProductButton({
       <button
         type="button"
         onClick={handleNativeShare}
-        className="inline-flex items-center gap-2 px-3.5 py-2 text-xs md:text-sm font-medium rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 hover:text-primary transition-all shadow-2xs hover:shadow-xs active:scale-[0.98]"
+        className="inline-flex items-center gap-2 px-3.5 py-2 text-xs md:text-sm font-medium rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-700 hover:text-primary transition-all shadow-sm hover:shadow active:scale-[0.98]"
         title="Compartir o copiar enlace del producto"
       >
         {copied ? (
           <>
-            <Check className="w-4 h-4 text-neutral-600 animate-in zoom-in duration-150" />
+            <Check className="w-4 h-4 text-neutral-600 motion-panel" />
             <span className="text-neutral-700 font-semibold">¡Enlace copiado!</span>
           </>
         ) : (
           <>
-            <Share2 className="w-4 h-4 text-gray-500" />
+            <Share2 className="w-4 h-4 text-neutral-500" />
             <span>Compartir producto</span>
           </>
         )}
@@ -127,7 +127,7 @@ export default function ShareProductButton({
         type="button"
         onClick={handleCopyLink}
         title="Copiar enlace directo al portapapeles"
-        className="p-2 text-gray-500 hover:text-primary rounded-lg border border-gray-200 bg-white hover:bg-gray-50 transition-colors shadow-2xs"
+        className="p-2 text-neutral-500 hover:text-primary rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 transition-colors shadow-sm"
         aria-label="Copiar enlace"
       >
         {copied ? (

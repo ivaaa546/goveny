@@ -16,15 +16,17 @@ export default function CarritoPage() {
 
   if (!mounted) {
     return (
-      <div className="container mx-auto px-4 py-12 animate-pulse">
-        <div className="h-8 w-48 bg-gray-200 rounded mb-8"></div>
-        <div className="flex flex-col lg:flex-row gap-8">
-          <div className="flex-1 bg-white border border-gray-200 rounded-lg p-6 space-y-4">
-            <div className="h-16 bg-gray-100 rounded"></div>
-            <div className="h-16 bg-gray-100 rounded"></div>
-            <div className="h-16 bg-gray-100 rounded"></div>
+      <div className="store-shell py-12 animate-pulse">
+        <div className="max-w-5xl mx-auto">
+          <div className="h-8 w-48 bg-neutral-200 rounded mb-8"></div>
+          <div className="flex flex-col lg:flex-row gap-8">
+            <div className="flex-1 bg-white border border-neutral-200 rounded-lg p-6 space-y-4">
+              <div className="h-16 bg-neutral-100 rounded"></div>
+              <div className="h-16 bg-neutral-100 rounded"></div>
+              <div className="h-16 bg-neutral-100 rounded"></div>
+            </div>
+            <div className="w-full lg:w-80 h-64 bg-neutral-100 rounded-lg"></div>
           </div>
-          <div className="w-full lg:w-80 h-64 bg-gray-100 rounded-lg"></div>
         </div>
       </div>
     );
@@ -32,9 +34,9 @@ export default function CarritoPage() {
 
   if (items.length === 0) {
     return (
-      <div className="container mx-auto px-4 py-20 text-center">
+      <div className="store-shell py-20 text-center">
         <h1 className="text-3xl font-bold text-primary mb-4">Tu carrito está vacío</h1>
-        <p className="text-gray-500 mb-8">Parece que aún no has agregado productos a tu carrito.</p>
+        <p className="text-neutral-500 mb-8">Parece que aún no has agregado productos a tu carrito.</p>
         <Link href="/productos">
           <Button size="lg">Volver a la tienda</Button>
         </Link>
@@ -43,23 +45,24 @@ export default function CarritoPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 md:py-12 max-w-5xl">
-      <div className="flex items-baseline gap-2 pb-3 mb-8 border-b border-gray-900">
+    <div className="store-shell py-8 md:py-12">
+      <div className="max-w-5xl mx-auto">
+      <div className="flex items-baseline gap-2 pb-3 mb-8 border-b border-neutral-900">
         <h1 className="text-2xl md:text-3xl font-extrabold text-black">Carrito</h1>
-        <span className="text-lg text-gray-700 font-normal">
+        <span className="text-lg text-neutral-700 font-normal">
           ({items.reduce((acc, i) => acc + i.quantity, 0)} {items.reduce((acc, i) => acc + i.quantity, 0) === 1 ? 'ítem' : 'ítems'})
         </span>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-8 items-start">
         {/* Lista de productos */}
-        <div className="flex-1 w-full space-y-4 divide-y divide-gray-100">
+        <div className="flex-1 w-full space-y-4 divide-y divide-neutral-100">
           {items.map((item) => {
             const itemKey = item.variantId ? `${item.productId}-${item.variantId}` : item.productId;
             return (
             <div key={itemKey} className="pt-4 first:pt-0 flex gap-4 items-start">
               {/* Imagen del Producto */}
-              <div className="w-20 h-24 sm:w-24 sm:h-28 bg-white border border-gray-200 rounded-md p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
+              <div className="w-20 h-24 sm:w-24 sm:h-28 bg-white border border-neutral-200 rounded-md p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
                 <img
                   src={item.imageUrl}
                   alt={item.name}
@@ -80,7 +83,7 @@ export default function CarritoPage() {
                     <button
                       type="button"
                       onClick={() => removeItem(item.productId, item.variantId)}
-                      className="p-1 text-gray-700 hover:text-red-600 transition-colors shrink-0"
+                      className="p-1 text-neutral-700 hover:text-red-600 transition-colors shrink-0"
                       aria-label={`Eliminar ${item.name}`}
                     >
                       <Trash2 className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -88,7 +91,7 @@ export default function CarritoPage() {
                   </div>
 
                   {item.variantName && (
-                    <p className="text-xs text-gray-500 font-medium mt-0.5">
+                    <p className="text-xs text-neutral-500 font-medium mt-0.5">
                       {item.variantName}
                     </p>
                   )}
@@ -102,10 +105,10 @@ export default function CarritoPage() {
 
                 {/* Control de Cantidad y Precio */}
                 <div className="flex items-center justify-between mt-auto pt-1">
-                  <div className="border border-gray-900 rounded-lg flex items-center h-11 bg-white">
+                  <div className="border border-neutral-900 rounded-lg flex items-center h-11 bg-white">
                     <button
                       type="button"
-                      className="px-2.5 h-full flex items-center justify-center text-gray-800 hover:bg-gray-100 disabled:opacity-30 text-xs font-semibold"
+                      className="px-2.5 h-full flex items-center justify-center text-neutral-800 hover:bg-neutral-100 disabled:opacity-30 text-xs font-semibold"
                       onClick={() => updateQuantity(item.productId, item.quantity - 1, item.variantId)}
                       disabled={item.quantity <= 1}
                       aria-label="Disminuir"
@@ -117,7 +120,7 @@ export default function CarritoPage() {
                     </span>
                     <button
                       type="button"
-                      className="px-2.5 h-full flex items-center justify-center text-gray-800 hover:bg-gray-100 disabled:opacity-30 text-sm font-semibold"
+                      className="px-2.5 h-full flex items-center justify-center text-neutral-800 hover:bg-neutral-100 disabled:opacity-30 text-sm font-semibold"
                       onClick={() => updateQuantity(item.productId, item.quantity + 1, item.variantId)}
                       disabled={item.quantity >= item.stock}
                       aria-label="Aumentar"
@@ -138,13 +141,13 @@ export default function CarritoPage() {
 
         {/* Resumen del pedido */}
         <div className="w-full lg:w-96 flex-shrink-0">
-          <div className="bg-white border border-gray-200 rounded-xl p-6 lg:sticky lg:top-40 shadow-xs">
-            <div className="flex justify-between items-baseline mb-4 pb-3 border-b border-gray-900">
+          <div className="bg-white border border-neutral-200 rounded-xl p-6 lg:sticky lg:top-40 shadow-sm">
+            <div className="flex justify-between items-baseline mb-4 pb-3 border-b border-neutral-900">
               <span className="text-lg font-bold text-black">Subtotal</span>
               <span className="text-2xl font-black text-black">Q {getTotal().toFixed(2)}</span>
             </div>
 
-            <p className="text-xs text-gray-500 mb-6 italic">
+            <p className="text-xs text-neutral-500 mb-6 italic">
               El costo de envío se calculará en el siguiente paso de pago.
             </p>
 
@@ -152,7 +155,7 @@ export default function CarritoPage() {
               <Link href="/checkout" className="block">
                 <button
                   type="button"
-                  className="w-full bg-primary hover:bg-zinc-800 text-white rounded-lg py-3.5 font-bold text-sm sm:text-base text-center transition-all shadow-xs cursor-pointer"
+                  className="w-full bg-primary hover:bg-neutral-800 text-white rounded-lg py-3.5 font-bold text-sm sm:text-base text-center transition-colors shadow-sm cursor-pointer"
                 >
                   Finalizar compra
                 </button>
@@ -160,18 +163,19 @@ export default function CarritoPage() {
               <Link href="/productos" className="block">
                 <button
                   type="button"
-                  className="w-full bg-white hover:bg-gray-50 text-primary border border-gray-300 rounded-lg py-3.5 font-bold text-sm sm:text-base text-center transition-all shadow-xs cursor-pointer"
+                  className="w-full bg-white hover:bg-neutral-50 text-primary border border-neutral-300 rounded-lg py-3.5 font-bold text-sm sm:text-base text-center transition-colors shadow-sm cursor-pointer"
                 >
                   Seguir comprando
                 </button>
               </Link>
             </div>
 
-            <div className="flex items-center justify-center gap-1.5 text-xs text-gray-700 font-medium pt-2 border-t border-gray-100">
+            <div className="flex items-center justify-center gap-1.5 text-xs text-neutral-700 font-medium pt-2 border-t border-neutral-100">
               <span>Pago contra entrega</span>
             </div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

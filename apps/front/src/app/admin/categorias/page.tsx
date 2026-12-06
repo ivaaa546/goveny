@@ -172,7 +172,7 @@ export default function AdminCategories() {
       {error && <div className="bg-red-50 text-red-600 p-4 mb-6 rounded">{error}</div>}
 
       {isFormOpen && (
-        <form onSubmit={handleSubmit} className="bg-white p-6 border border-gray-200 rounded-xl mb-8 max-w-md">
+        <form onSubmit={handleSubmit} className="bg-white p-6 border border-neutral-200 rounded-xl mb-8 max-w-md">
           <h2 className="text-lg font-bold mb-4 text-primary">
             {editingCat ? 'Editar Categoría' : 'Crear Categoría'}
           </h2>
@@ -180,9 +180,9 @@ export default function AdminCategories() {
             <Input label="Nombre *" required value={newCatName} onChange={(e) => setNewCatName(e.target.value)} />
             <Input label="Descripción" value={newCatDesc} onChange={(e) => setNewCatDesc(e.target.value)} />
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Categoría Padre (Opcional)</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-1">Categoría Padre (Opcional)</label>
               <select
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent bg-white"
+                className="w-full border border-neutral-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent bg-white"
                 value={newCatParentId}
                 onChange={(e) => setNewCatParentId(e.target.value)}
               >
@@ -200,30 +200,30 @@ export default function AdminCategories() {
         </form>
       )}
 
-      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
+      <div className="bg-white border border-neutral-200 rounded-xl overflow-x-auto">
         <table className="w-full text-left border-collapse">
-          <thead className="bg-gray-50 border-b border-gray-200">
+          <thead className="bg-neutral-50 border-b border-neutral-200">
             <tr>
-              <th className="p-4 font-medium text-gray-600">Nombre</th>
-              <th className="p-4 font-medium text-gray-600">Jerarquía</th>
-              <th className="p-4 font-medium text-gray-600">Estado</th>
-              <th className="p-4 font-medium text-gray-600">Acciones</th>
+              <th className="p-4 font-medium text-neutral-600">Nombre</th>
+              <th className="p-4 font-medium text-neutral-600">Jerarquía</th>
+              <th className="p-4 font-medium text-neutral-600">Estado</th>
+              <th className="p-4 font-medium text-neutral-600">Acciones</th>
             </tr>
           </thead>
           <tbody>
             {paginatedCategories.map((cat) => (
-              <tr key={cat.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50 transition-colors">
+              <tr key={cat.id} className="border-b border-neutral-100 last:border-0 hover:bg-neutral-50 transition-colors">
                 <td className="p-4">
                   <span className="font-medium text-primary block">{cat.name}</span>
-                  <span className="text-xs text-gray-400">/{cat.slug}</span>
+                  <span className="text-xs text-neutral-400">/{cat.slug}</span>
                 </td>
-                <td className="p-4 text-sm text-gray-600">
+                <td className="p-4 text-sm text-neutral-600">
                   {cat.parent ? (
-                    <span className="bg-gray-100 px-2 py-1 rounded text-xs border border-gray-200">
+                    <span className="bg-neutral-100 px-2 py-1 rounded text-xs border border-neutral-200">
                       Hija de: <b>{cat.parent.name}</b>
                     </span>
                   ) : (
-                    <span className="text-gray-400 italic text-xs">Principal</span>
+                    <span className="text-neutral-400 italic text-xs">Principal</span>
                   )}
                 </td>
                 <td className="p-4">
@@ -244,7 +244,7 @@ export default function AdminCategories() {
             ))}
             {filteredCategories.length === 0 && (
               <tr>
-                <td colSpan={4} className="p-8 text-center text-gray-500">
+                <td colSpan={4} className="p-8 text-center text-neutral-500">
                   {search ? `No se encontraron categorías para "${search}".` : 'No hay categorías registradas.'}
                 </td>
               </tr>

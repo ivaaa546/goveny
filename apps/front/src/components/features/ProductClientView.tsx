@@ -37,7 +37,7 @@ export function ProductClientView({ product }: { product: Product }) {
     <div className="bg-white rounded-2xl overflow-hidden">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-8">
         {/* Imagen de Producto */}
-        <div className="md:col-span-6 lg:col-span-6 bg-white relative border-b md:border-b-0 md:border-r border-gray-100 p-6 sm:p-10">
+        <div className="md:col-span-6 lg:col-span-6 bg-white relative border-b md:border-b-0 md:border-r border-neutral-100 p-6 sm:p-10">
           <div className="md:sticky md:top-40">
             <ProductGallery
               key={selectedVariantId ?? 'base'}
@@ -46,7 +46,7 @@ export function ProductClientView({ product }: { product: Product }) {
             />
           </div>
           {isTotalOutOfStock && (
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center">
+            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center">
               <span className="bg-white text-primary font-bold px-4 py-2 rounded-lg text-sm uppercase tracking-wider shadow-lg">
                 Agotado temporalmente
               </span>
@@ -66,7 +66,7 @@ export function ProductClientView({ product }: { product: Product }) {
                 Q {price.toFixed(2)}
               </span>
               {isDiscounted && (
-                <span className="text-sm sm:text-base md:text-lg text-gray-400 line-through">
+                <span className="text-sm sm:text-base md:text-lg text-neutral-400 line-through">
                   Q {previousPrice.toFixed(2)}
                 </span>
               )}
@@ -77,19 +77,19 @@ export function ProductClientView({ product }: { product: Product }) {
               )}
             </div>
 
-            <div className="text-xs sm:text-sm md:text-base text-gray-700 mb-3 md:mb-5 leading-relaxed">
+            <div className="text-xs sm:text-sm md:text-base text-neutral-700 mb-3 md:mb-5 leading-relaxed">
               <p className="whitespace-pre-line">{product.description}</p>
             </div>
 
             {/* Selector de Variantes (T-010, RF-004, RF-006) */}
             {hasVariants && product.variants && product.variants.length > 0 && (
-              <div className="my-4 py-3 border-y border-gray-100">
+              <div className="my-4 py-3 border-y border-neutral-100">
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-bold text-gray-900 uppercase tracking-wider">
+                  <label className="text-xs font-bold text-neutral-900 uppercase tracking-wider">
                     Variante:
                   </label>
                   {selectedVariant && (
-                    <span className="text-xs text-gray-600 font-medium">
+                    <span className="text-xs text-neutral-600 font-medium">
                       {selectedVariant.name}
                     </span>
                   )}
@@ -109,10 +109,10 @@ export function ProductClientView({ product }: { product: Product }) {
                         }}
                         disabled={isOutOfStock}
                         className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition-all flex items-center gap-1.5 ${isSelected
-                            ? 'border-black bg-black text-white shadow-xs'
+                            ? 'border-black bg-black text-white shadow-sm'
                             : isOutOfStock
-                              ? 'border-gray-200 bg-gray-100 text-gray-400 line-through cursor-not-allowed'
-                              : 'border-gray-300 bg-white text-gray-800 hover:border-gray-900 hover:bg-gray-50'
+                              ? 'border-neutral-200 bg-neutral-100 text-neutral-400 line-through cursor-not-allowed'
+                              : 'border-neutral-300 bg-white text-neutral-800 hover:border-neutral-900 hover:bg-neutral-50'
                           }`}
                       >
                         <span>{v.name}</span>
@@ -131,13 +131,13 @@ export function ProductClientView({ product }: { product: Product }) {
               </div>
             )}
 
-            <div className="text-xs text-gray-500 mb-3 md:mb-5 flex items-center gap-4 pt-1">
-              <p>SKU: <span className="font-mono text-gray-700">{activeSku}</span></p>
+            <div className="text-xs text-neutral-500 mb-3 md:mb-5 flex items-center gap-4 pt-1">
+              <p>SKU: <span className="font-mono text-neutral-700">{activeSku}</span></p>
             </div>
           </div>
 
           {/* Acciones de compra y Garantías */}
-          <div className="space-y-3 md:space-y-4 pt-3 md:pt-4 border-t border-gray-100">
+          <div className="space-y-3 md:space-y-4 pt-3 md:pt-4 border-t border-neutral-100">
             <AddToCartButton
               product={product}
               selectedVariant={selectedVariant}
@@ -154,7 +154,7 @@ export function ProductClientView({ product }: { product: Product }) {
             </div>
 
             {/* Badges de Confianza */}
-            <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 space-y-2.5 text-xs text-gray-600">
+            <div className="bg-neutral-50 rounded-xl p-4 border border-neutral-100 space-y-2.5 text-xs text-neutral-600">
               <div className="flex items-center gap-2.5">
                 <Truck className="w-4 h-4 text-neutral-600 flex-shrink-0" aria-hidden="true" />
                 <span><strong>Envíos nacionales:</strong> Despachos a toda Guatemala.</span>

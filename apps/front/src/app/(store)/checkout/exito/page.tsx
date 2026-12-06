@@ -56,13 +56,13 @@ function ExitoContent() {
 
   if (errorStatus || !confirmedOrder) {
     return (
-      <div className="container mx-auto px-4 py-20 text-center max-w-xl">
-        <div className="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm">
+      <div className="store-shell py-20 text-center">
+        <div className="max-w-xl mx-auto bg-white border border-neutral-200 rounded-2xl p-8 shadow-sm">
           <div className="flex justify-center mb-6">
             <AlertCircle className="w-16 h-16 text-amber-500" />
           </div>
           <h1 className="text-2xl font-bold text-primary mb-3">Información de compra no disponible</h1>
-          <p className="text-gray-600 mb-8 text-sm leading-relaxed">
+          <p className="text-neutral-600 mb-8 text-sm leading-relaxed">
             {errorStatus || 'No se encontró un pedido registrado recientemente en tu navegador.'}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -79,20 +79,20 @@ function ExitoContent() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-16 max-w-2xl">
-      <div className="bg-white border border-gray-200 rounded-2xl p-8 md:p-12 text-center shadow-sm">
+    <div className="store-shell py-16">
+      <div className="max-w-2xl mx-auto bg-white border border-neutral-200 rounded-2xl p-8 md:p-12 text-center shadow-sm">
         <div className="flex justify-center mb-6">
-          <CheckCircle className="w-20 h-20 text-green-600" />
+          <CheckCircle className="w-20 h-20 text-emerald-600" />
         </div>
 
         <h1 className="text-3xl font-bold text-primary mb-3">¡Pedido Confirmado!</h1>
-        <p className="text-gray-600 mb-8 text-base">
-          Gracias por tu compra, <span className="font-semibold text-gray-800">{confirmedOrder.customer.fullName}</span>. Hemos recibido tu pedido exitosamente.
+        <p className="text-neutral-600 mb-8 text-base">
+          Gracias por tu compra, <span className="font-semibold text-neutral-800">{confirmedOrder.customer.fullName}</span>. Hemos recibido tu pedido exitosamente.
         </p>
 
         {/* Número de pedido autoritativo */}
         <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-6 mb-8 inline-block text-left w-full">
-          <p className="text-xs text-gray-500 uppercase font-semibold tracking-wider mb-1">Número de orden</p>
+          <p className="text-xs text-neutral-500 uppercase font-semibold tracking-wider mb-1">Número de orden</p>
           <p className="text-3xl font-extrabold text-primary">{confirmedOrder.orderNumber}</p>
         </div>
 
@@ -108,33 +108,33 @@ function ExitoContent() {
         </section>
 
         {/* Resumen detallado con importes del servidor */}
-        <div className="border border-gray-200 rounded-xl p-6 mb-8 text-left bg-white">
-          <h3 className="font-bold text-gray-900 text-sm mb-4 border-b pb-2">Detalle del pedido</h3>
+        <div className="border border-neutral-200 rounded-xl p-6 mb-8 text-left bg-white">
+          <h3 className="font-bold text-neutral-900 text-sm mb-4 border-b border-neutral-200 pb-2">Detalle del pedido</h3>
           <div className="space-y-3 mb-4">
             {confirmedOrder.items.map((item, idx) => (
               <div key={idx} className="flex justify-between text-sm">
-                <span className="text-gray-700">
+                <span className="text-neutral-700">
                   {item.quantity}x {item.productName}
                 </span>
-                <span className="font-medium text-gray-900">
+                <span className="font-medium text-neutral-900">
                   Q {Number(item.lineTotal).toFixed(2)}
                 </span>
               </div>
             ))}
           </div>
 
-          <div className="border-t border-gray-100 pt-3 space-y-1.5 text-sm">
-            <div className="flex justify-between text-gray-600">
+          <div className="border-t border-neutral-100 pt-3 space-y-1.5 text-sm">
+            <div className="flex justify-between text-neutral-600">
               <span>Subtotal</span>
               <span>Q {Number(confirmedOrder.subtotal).toFixed(2)}</span>
             </div>
-            <div className="flex justify-between text-gray-600">
+            <div className="flex justify-between text-neutral-600">
               <span>Envío</span>
               <span>
                 {Number(confirmedOrder.shippingCost) === 0 ? 'Gratis' : `Q ${Number(confirmedOrder.shippingCost).toFixed(2)}`}
               </span>
             </div>
-            <div className="flex justify-between font-bold text-base text-gray-900 pt-2 border-t border-gray-200">
+            <div className="flex justify-between font-bold text-base text-neutral-900 pt-2 border-t border-neutral-200">
               <span>Total registrado</span>
               <span>Q {Number(confirmedOrder.total).toFixed(2)} {confirmedOrder.currency}</span>
             </div>
@@ -163,7 +163,7 @@ function ExitoContent() {
 
 export default function CheckoutExitoPage() {
   return (
-    <Suspense fallback={<div className="p-20 text-center text-gray-500">Cargando información del pedido...</div>}>
+    <Suspense fallback={<div className="p-20 text-center text-neutral-500">Cargando información del pedido...</div>}>
       <ExitoContent />
     </Suspense>
   );

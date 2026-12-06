@@ -79,7 +79,7 @@ export default function NavbarCategories({
                 key={`quick-${idx}`}
                 href={link.url}
                 onClick={closeAll}
-                className="relative px-2.5 md:px-3 py-2 text-xs md:text-sm font-medium tracking-normal transition-colors text-gray-600 hover:text-accent group flex items-center h-full shrink-0 whitespace-nowrap"
+                className="relative px-2.5 md:px-3 py-2 text-xs md:text-sm font-medium tracking-normal transition-colors text-neutral-600 hover:text-accent group flex items-center h-full shrink-0 whitespace-nowrap"
               >
                 <span>{link.text}</span>
                 <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-accent transition-all duration-200 group-hover:w-full" />
@@ -90,7 +90,7 @@ export default function NavbarCategories({
 
         {/* Separador discreto entre enlaces destacados y categorías (Solo Desktop) */}
         {quickLinksActive && quickLinks.length > 0 && directCategories.length > 0 && (
-          <span className="hidden md:inline-block h-4 w-px bg-gray-200 mx-1 shrink-0" aria-hidden="true" />
+          <span className="hidden md:inline-block h-4 w-px bg-neutral-200 mx-1 shrink-0" aria-hidden="true" />
         )}
 
         {/* Categorías Principales */}
@@ -104,7 +104,7 @@ export default function NavbarCategories({
                 key={cat.id}
                 href={`/categorias/${cat.slug}`}
                 onClick={closeAll}
-                className="relative px-2.5 md:px-3 py-2 text-xs md:text-sm font-medium tracking-normal transition-colors text-gray-700 hover:text-accent group flex items-center h-full shrink-0 whitespace-nowrap"
+                className="relative px-2.5 md:px-3 py-2 text-xs md:text-sm font-medium tracking-normal transition-colors text-neutral-700 hover:text-accent group flex items-center h-full shrink-0 whitespace-nowrap"
               >
                 <span>{cat.name}</span>
                 <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-accent transition-all duration-200 group-hover:w-full" />
@@ -129,11 +129,11 @@ export default function NavbarCategories({
                   handleCategoryClick(cat.id, hasSubs);
                 }}
                 className={`relative px-2.5 md:px-3 py-2 text-xs md:text-sm font-medium tracking-normal transition-colors flex items-center gap-1.5 h-full shrink-0 whitespace-nowrap select-none ${
-                  isOpen ? 'text-accent font-semibold' : 'text-gray-700 hover:text-accent'
+                  isOpen ? 'text-accent font-semibold' : 'text-neutral-700 hover:text-accent'
                 }`}
               >
                 <span>{cat.name}</span>
-                <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${
+                <ChevronDown className={`w-3.5 h-3.5 text-neutral-400 transition-transform duration-200 ${
                   isOpen ? 'rotate-180 text-accent' : 'md:group-hover:rotate-180 md:group-hover:text-accent'
                 }`} />
                 <span className={`absolute bottom-0 left-0 h-[2px] bg-accent transition-all duration-200 ${
@@ -143,14 +143,14 @@ export default function NavbarCategories({
 
               {/* Dropdown flotante con subcategorías para COMPUTADORA / DESKTOP (Nivel 2) */}
               <div
-                className={`hidden md:block absolute top-full left-0 w-64 bg-white border border-gray-200 shadow-xl rounded-b-lg transition-all duration-150 transform z-50 py-2 ${
+                className={`hidden md:block absolute top-full left-0 w-64 bg-white border border-neutral-200 shadow-xl rounded-b-lg transition-all duration-150 transform z-50 py-2 ${
                   isOpen
                     ? 'opacity-100 visible translate-y-0 pointer-events-auto'
                     : 'opacity-0 invisible translate-y-1 pointer-events-none md:group-hover:opacity-100 md:group-hover:visible md:group-hover:translate-y-0 md:group-hover:pointer-events-auto'
                 }`}
               >
                 {/* Acceso a ver todo en la categoría principal */}
-                <div className="px-4 py-2 mb-1 border-b border-gray-100">
+                <div className="px-4 py-2 mb-1 border-b border-neutral-100">
                   <Link
                     href={`/categorias/${cat.slug}`}
                     onClick={closeAll}
@@ -175,24 +175,24 @@ export default function NavbarCategories({
                       <Link
                         href={`/categorias/${sub.slug}`}
                         onClick={closeAll}
-                        className="flex items-center justify-between px-4 py-2.5 text-sm text-gray-700 hover:text-accent hover:bg-gray-50 transition-colors"
+                        className="flex items-center justify-between px-4 py-2.5 text-sm text-neutral-700 hover:text-accent hover:bg-neutral-50 transition-colors"
                       >
                         <span>{sub.name}</span>
                         {hasLevel3 && (
-                          <ChevronRight className="w-4 h-4 text-gray-400 group-hover/sub:text-accent" />
+                          <ChevronRight className="w-4 h-4 text-neutral-400 group-hover/sub:text-accent" />
                         )}
                       </Link>
 
                       {/* Flyout lateral a la derecha para Nivel 3 */}
                       {hasLevel3 && (
                         <div
-                          className={`absolute left-full top-0 w-56 bg-white border border-gray-200 shadow-xl rounded-r-lg transition-all duration-150 py-2 z-50 ${
+                          className={`absolute left-full top-0 w-56 bg-white border border-neutral-200 shadow-xl rounded-r-lg transition-all duration-150 py-2 z-50 ${
                             isFlyoutActive
                               ? 'opacity-100 visible pointer-events-auto'
                               : 'opacity-0 invisible pointer-events-none md:group-hover/sub:opacity-100 md:group-hover/sub:visible md:group-hover/sub:pointer-events-auto'
                           }`}
                         >
-                          <div className="px-4 py-1.5 mb-1 border-b border-gray-100">
+                          <div className="px-4 py-1.5 mb-1 border-b border-neutral-100">
                             <Link
                               href={`/categorias/${sub.slug}`}
                               onClick={closeAll}
@@ -207,7 +207,7 @@ export default function NavbarCategories({
                               key={child.id}
                               href={`/categorias/${child.slug}`}
                               onClick={closeAll}
-                              className="block px-4 py-2 text-sm text-gray-700 hover:text-accent hover:bg-gray-50 transition-colors"
+                              className="block px-4 py-2 text-sm text-neutral-700 hover:text-accent hover:bg-neutral-50 transition-colors"
                             >
                               {child.name}
                             </Link>
@@ -235,11 +235,11 @@ export default function NavbarCategories({
                 setOpenDropdownId(prev => (prev === 'extra' ? null : 'extra'));
               }}
               className={`relative px-2.5 md:px-3 py-2 text-xs md:text-sm font-medium tracking-normal transition-colors flex items-center gap-1.5 h-full shrink-0 whitespace-nowrap select-none ${
-                openDropdownId === 'extra' ? 'text-accent font-semibold' : 'text-gray-700 hover:text-accent'
+                openDropdownId === 'extra' ? 'text-accent font-semibold' : 'text-neutral-700 hover:text-accent'
               }`}
             >
               <span>+ Más</span>
-              <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${
+              <ChevronDown className={`w-3.5 h-3.5 text-neutral-400 transition-transform duration-200 ${
                 openDropdownId === 'extra' ? 'rotate-180 text-accent' : 'md:group-hover:rotate-180 md:group-hover:text-accent'
               }`} />
               <span className={`absolute bottom-0 left-0 h-[2px] bg-accent transition-all duration-200 ${
@@ -249,7 +249,7 @@ export default function NavbarCategories({
 
             {/* Desktop dropdown para Extra */}
             <div
-              className={`hidden md:block absolute top-full left-0 w-56 bg-white border border-gray-200 shadow-xl rounded-b-lg transition-all duration-150 transform z-50 py-2 ${
+              className={`hidden md:block absolute top-full left-0 w-56 bg-white border border-neutral-200 shadow-xl rounded-b-lg transition-all duration-150 transform z-50 py-2 ${
                 openDropdownId === 'extra'
                   ? 'opacity-100 visible translate-y-0 pointer-events-auto'
                   : 'opacity-0 invisible translate-y-1 pointer-events-none md:group-hover:opacity-100 md:group-hover:visible md:group-hover:translate-y-0 md:group-hover:pointer-events-auto'
@@ -260,12 +260,12 @@ export default function NavbarCategories({
                   key={cat.id}
                   href={`/categorias/${cat.slug}`}
                   onClick={closeAll}
-                  className="block px-4 py-2.5 text-sm text-gray-700 hover:text-accent hover:bg-gray-50 transition-colors"
+                  className="block px-4 py-2.5 text-sm text-neutral-700 hover:text-accent hover:bg-neutral-50 transition-colors"
                 >
                   {cat.name}
                 </Link>
               ))}
-              <div className="border-t border-gray-100 mt-2 pt-2 px-4 pb-1">
+              <div className="border-t border-neutral-100 mt-2 pt-2 px-4 pb-1">
                 <Link
                   href="/productos"
                   onClick={closeAll}

@@ -43,13 +43,13 @@ export default async function ProductosPage({
 
         {/* Sidebar Categorías */}
         <aside className="w-full md:w-52 flex-shrink-0">
-          <div className="bg-white border border-gray-200 rounded-xl p-5 md:sticky md:top-40">
+          <div className="bg-white border border-neutral-200 rounded-xl p-5 md:sticky md:top-40">
             <h2 className="font-bold text-lg mb-4 text-primary">Categorías</h2>
             <ul className="space-y-2">
               <li>
                 <Link
                   href="/productos"
-                  className={`block py-3 text-sm transition-colors hover:text-accent ${!category ? 'font-bold text-accent' : 'text-gray-600'}`}
+                  className={`block py-3 text-sm transition-colors hover:text-accent ${!category ? 'font-bold text-accent' : 'text-neutral-600'}`}
                 >
                   Todos
                 </Link>
@@ -58,7 +58,7 @@ export default async function ProductosPage({
                 <li key={c.id}>
                   <Link
                     href={`/categorias/${c.slug}`}
-                    className={`block py-3 text-sm transition-colors hover:text-accent ${category === c.slug ? 'font-bold text-accent' : 'text-gray-600'}`}
+                    className={`block py-3 text-sm transition-colors hover:text-accent ${category === c.slug ? 'font-bold text-accent' : 'text-neutral-600'}`}
                   >
                     {c.name}
                   </Link>
@@ -77,16 +77,16 @@ export default async function ProductosPage({
                 : 'Todos los productos'}
             </h1>
             {!productsError && (
-              <p className="text-gray-500 mt-2">{products.length} productos encontrados.</p>
+              <p className="text-neutral-500 mt-2">{products.length} productos encontrados.</p>
             )}
           </div>
 
           {productsError ? (
-            <div className="text-center py-16 bg-white border border-gray-200 rounded-xl p-8">
-              <p className="text-gray-700 font-medium mb-3">{productsError}</p>
+            <div className="text-center py-16 bg-white border border-neutral-200 rounded-xl p-8">
+              <p className="text-neutral-700 font-medium mb-3">{productsError}</p>
               <Link
                 href={`/productos${qs ? `?${qs}` : ''}`}
-                className="inline-flex items-center justify-center px-4 py-2 border border-primary text-sm font-medium rounded-md text-primary bg-white hover:bg-gray-50 transition-colors"
+                className="inline-flex items-center justify-center px-4 py-2 border border-primary text-sm font-medium rounded-md text-primary bg-white hover:bg-neutral-50 transition-colors"
               >
                 Reintentar carga
               </Link>
@@ -98,8 +98,8 @@ export default async function ProductosPage({
               ))}
             </div>
           ) : (
-            <div className="text-center py-20 bg-white border border-gray-200 rounded-lg">
-              <p className="text-gray-500 mb-4">No se encontraron productos con estos filtros.</p>
+            <div className="text-center py-20 bg-white border border-neutral-200 rounded-lg">
+              <p className="text-neutral-500 mb-4">No se encontraron productos con estos filtros.</p>
               <Link href="/productos" className="text-accent hover:underline font-medium">
                 Limpiar filtros
               </Link>

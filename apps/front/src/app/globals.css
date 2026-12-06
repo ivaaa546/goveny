@@ -20,9 +20,37 @@
   }
 }
 
+@keyframes motionFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes motionPanel {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  .motion-fade {
+    animation: motionFade 150ms ease-out both;
+  }
+
+  .motion-panel {
+    animation: motionPanel 150ms ease-out both;
   }
 
   /* Utility to hide native scrollbar while retaining touch scroll */

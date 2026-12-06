@@ -251,13 +251,13 @@ export default function NuevoProducto() {
   );
 
   return (
-    <div className="max-w-3xl bg-white border border-gray-200 rounded-xl p-6 sm:p-8">
+    <div className="max-w-3xl bg-white border border-neutral-200 rounded-xl p-6 sm:p-8">
       <div className="flex items-center justify-between mb-6 border-b pb-4">
         <div>
           <h1 className="text-2xl font-bold text-primary">Nuevo Producto</h1>
           <p className="text-xs text-neutral-500 mt-1">Crea productos simples o con variantes de color, talla y modelo.</p>
         </div>
-        <Link href="/admin/productos" className="text-sm text-gray-500 hover:text-accent">
+        <Link href="/admin/productos" className="text-sm text-neutral-500 hover:text-accent">
           Cancelar
         </Link>
       </div>
@@ -268,10 +268,10 @@ export default function NuevoProducto() {
           <Input label="Nombre del Producto" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
 
           <div className="flex flex-col space-y-1">
-            <label className="text-sm font-medium text-gray-700">Descripción</label>
+            <label className="text-sm font-medium text-neutral-700">Descripción</label>
             <textarea
               required
-              className="w-full rounded-lg border border-gray-300 p-2.5 text-sm"
+              className="w-full rounded-lg border border-neutral-300 p-2.5 text-sm"
               rows={3}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -321,10 +321,10 @@ export default function NuevoProducto() {
           </div>
 
           <div className="flex flex-col space-y-1">
-            <label className="text-sm font-medium text-gray-700">Categoría o Subcategoría</label>
+            <label className="text-sm font-medium text-neutral-700">Categoría o Subcategoría</label>
             <select
               required
-              className="h-10 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white"
+              className="h-12 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm bg-white"
               value={form.categoryId}
               onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
             >
@@ -340,7 +340,7 @@ export default function NuevoProducto() {
 
         {/* Imágenes generales del producto */}
         <div className="flex flex-col space-y-2 pt-4 border-t">
-          <label className="text-sm font-semibold text-gray-800">Imágenes del producto (Foto principal y galería - Máx 5)</label>
+          <label className="text-sm font-semibold text-neutral-800">Imágenes del producto (Foto principal y galería - Máx 5)</label>
           <input
             type="file"
             accept="image/*"
@@ -355,7 +355,7 @@ export default function NuevoProducto() {
             <div className="flex flex-wrap gap-2.5 mt-2">
               {form.images.map((url, i) => (
                 <div key={i} className="relative group">
-                  <img src={url} alt="Preview" className="h-20 w-20 object-cover bg-gray-50 rounded-lg border" />
+                  <img src={url} alt="Preview" className="h-20 w-20 object-cover bg-neutral-50 rounded-lg border" />
                   {i === 0 && (
                     <span className="absolute bottom-0 left-0 bg-primary text-white text-[9px] font-semibold px-1 w-full text-center rounded-b-lg">
                       Principal
@@ -398,7 +398,7 @@ export default function NuevoProducto() {
           </div>
 
           {hasVariants && (
-            <div className="space-y-4 rounded-xl border border-neutral-200 p-4 bg-white shadow-xs">
+            <div className="space-y-4 rounded-xl border border-neutral-200 p-4 bg-white shadow-sm">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-neutral-900 flex items-center gap-1.5">
                   <Plus className="w-4 h-4" />

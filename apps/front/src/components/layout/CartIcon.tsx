@@ -22,7 +22,7 @@ export default function CartIcon() {
       <button
         type="button"
         onClick={openCart}
-        className="relative p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center text-primary hover:text-accent transition-colors rounded-full hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
+        className="relative p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center text-primary hover:text-accent transition-colors rounded-full hover:bg-neutral-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
         aria-label={`Carrito de compras, ${displayCount} ${displayCount === 1 ? 'producto' : 'productos'}`}
       >
         <ShoppingCart className="w-6 h-6" aria-hidden="true" />

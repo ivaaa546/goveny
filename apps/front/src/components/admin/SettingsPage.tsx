@@ -391,19 +391,19 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
                   <Input label="Nombre de la Tienda" type="text" required value={storeName} onChange={e => setStoreName(e.target.value)} />
                   <Button type="submit" disabled={saving}>Guardar nombre</Button>
                 </form>
-                <div className="border-t border-gray-100 pt-6 max-w-2xl">
-                  <label className="text-sm font-medium text-gray-700">Logo de la tienda</label>
-                  <p className="mt-1 text-xs leading-relaxed text-gray-500">Se adapta a logos horizontales, cuadrados o verticales. Dimensión recomendada: 600 × 150 px para logos horizontales. En escritorio reserva hasta 240 × 56 px. Usa PNG o SVG con fondo transparente.</p>
+                <div className="border-t border-neutral-100 pt-6 max-w-2xl">
+                  <label className="text-sm font-medium text-neutral-700">Logo de la tienda</label>
+                  <p className="mt-1 text-xs leading-relaxed text-neutral-500">Se adapta a logos horizontales, cuadrados o verticales. Dimensión recomendada: 600 × 150 px para logos horizontales. En escritorio reserva hasta 240 × 56 px. Usa PNG o SVG con fondo transparente.</p>
                   <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
-                    <div className="flex h-16 w-36 items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 p-2">
-                      {logoUrl ? <img src={logoUrl} alt="Vista previa del logo" className="max-h-full max-w-full object-contain" /> : <span className="text-xs text-gray-400">Sin logo</span>}
+                    <div className="flex h-16 w-36 items-center justify-center rounded-lg border border-dashed border-neutral-300 bg-neutral-50 p-2">
+                      {logoUrl ? <img src={logoUrl} alt="Vista previa del logo" className="max-h-full max-w-full object-contain" /> : <span className="text-xs text-neutral-400">Sin logo</span>}
                     </div>
                     <div className="flex flex-col gap-2">
                       <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={handleLogoUpload} disabled={uploadingLogo} className="max-w-[260px] text-sm" />
                       {logoUrl && <Button type="button" variant="outline" size="sm" onClick={handleRemoveLogo} disabled={saving}>Usar nombre en su lugar</Button>}
                     </div>
                   </div>
-                  {uploadingLogo && <p className="mt-2 text-xs text-gray-500">Subiendo logo...</p>}
+                  {uploadingLogo && <p className="mt-2 text-xs text-neutral-500">Subiendo logo...</p>}
                 </div>
               </div>
             )}
@@ -426,14 +426,14 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
                     onChange={e => setQuickLinksActive(e.target.checked)}
                     className="w-4 h-4 text-accent rounded focus:ring-accent"
                   />
-                  <label htmlFor="qlActive" className="text-sm font-medium text-gray-700">
+                  <label htmlFor="qlActive" className="text-sm font-medium text-neutral-700">
                     Mostrar barra de enlaces rápidos
                   </label>
                 </div>
 
                 <div className="space-y-4">
                   {quickLinks.map((link, idx) => (
-                    <div key={idx} className="flex gap-4 items-start p-4 border border-gray-100 bg-gray-50 rounded-lg">
+                    <div key={idx} className="flex gap-4 items-start p-4 border border-neutral-100 bg-neutral-50 rounded-lg">
                       <div className="flex-1 space-y-4">
                         <Input
                           label="Texto (Ej. Ofertas)"
@@ -460,9 +460,9 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
             {activeSection === 'shipping' && (
               <form onSubmit={handleSaveShipping} className="space-y-4 max-w-md">
                 <div className="flex flex-col space-y-1">
-                  <label className="text-sm font-medium text-gray-700">Tipo de envío</label>
+                  <label className="text-sm font-medium text-neutral-700">Tipo de envío</label>
                   <select
-                    className="h-10 w-full rounded-lg border border-gray-300 px-3 py-2"
+                    className="h-10 w-full rounded-lg border border-neutral-300 px-3 py-2"
                     value={shipping.type}
                     onChange={e => setShipping({ ...shipping, type: e.target.value })}
                   >
@@ -512,7 +512,7 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
                 </div>
 
                 {banners.map((banner, idx) => (
-                  <div key={idx} className="p-4 border border-gray-200 bg-gray-50 rounded-xl relative">
+                  <div key={idx} className="p-4 border border-neutral-200 bg-neutral-50 rounded-xl relative">
                     <button
                       type="button"
                       onClick={() => removeBanner(idx)}
@@ -521,7 +521,7 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
                       Eliminar
                     </button>
 
-                    <h3 className="font-semibold text-gray-700 mb-4">Campaña #{idx + 1}</h3>
+                    <h3 className="font-semibold text-neutral-700 mb-4">Campaña #{idx + 1}</h3>
 
                     <div className="space-y-4">
                       <Input
@@ -538,11 +538,11 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
                       />
 
                       <div className="flex flex-col space-y-2 pt-2">
-                        <label className="text-sm font-medium text-gray-700">Imagen de fondo</label>
+                        <label className="text-sm font-medium text-neutral-700">Imagen de fondo</label>
                         <input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, idx)} disabled={uploadingIdx === idx} />
                         {uploadingIdx === idx && <span className="text-xs text-neutral-500">Subiendo imagen...</span>}
                         {banner.imageUrl && (
-                          <div className="mt-2 relative h-32 bg-gray-100 border rounded overflow-hidden">
+                          <div className="mt-2 relative h-32 bg-neutral-100 border rounded overflow-hidden">
                             <img src={banner.imageUrl} alt={`Slide ${idx + 1}`} className="h-full w-full object-cover" />
                           </div>
                         )}
@@ -552,10 +552,10 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
                 ))}
 
                 {banners.length === 0 && (
-                  <p className="text-gray-500 italic text-sm">No hay banners configurados. Agrega uno.</p>
+                  <p className="text-neutral-500 italic text-sm">No hay banners configurados. Agrega uno.</p>
                 )}
 
-                <div className="pt-4 border-t border-gray-200">
+                <div className="pt-4 border-t border-neutral-200">
                   <Button type="submit" disabled={saving || uploadingIdx !== null}>Guardar campañas</Button>
                 </div>
               </form>

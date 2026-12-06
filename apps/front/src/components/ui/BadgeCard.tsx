@@ -5,11 +5,11 @@ export const Badge: React.FC<{ children: React.ReactNode; variant?: 'success' | 
   variant = 'default'
 }) => {
   const variants = {
-    default: 'bg-gray-100 text-gray-800',
-    success: 'bg-neutral-100 text-neutral-800',
-    warning: 'bg-neutral-100 text-neutral-800',
-    danger: 'bg-red-100 text-red-800',
-    info: 'bg-neutral-100 text-neutral-800'
+    default: 'bg-neutral-100 text-neutral-800 border border-neutral-200',
+    success: 'bg-emerald-50 text-emerald-800 border border-emerald-200',
+    warning: 'bg-amber-50 text-amber-800 border border-amber-200',
+    danger: 'bg-red-50 text-red-700 border border-red-200',
+    info: 'bg-neutral-200/80 text-neutral-900 border border-neutral-300',
   };
 
   return (
@@ -21,7 +21,7 @@ export const Badge: React.FC<{ children: React.ReactNode; variant?: 'success' | 
 
 export const Card: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => {
   return (
-    <div className={`rounded-lg border border-gray-200 bg-white text-gray-950 shadow-sm ${className}`}>
+    <div className={`rounded-lg border border-neutral-200 bg-white text-neutral-950 shadow-sm ${className}`}>
       {children}
     </div>
   );

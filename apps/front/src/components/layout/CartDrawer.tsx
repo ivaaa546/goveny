@@ -79,7 +79,7 @@ export default function CartDrawer() {
       {/* Backdrop oscuro con fade */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs transition-opacity duration-200 animate-in fade-in"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm motion-fade"
           onClick={closeCart}
           aria-hidden="true"
         />
@@ -98,19 +98,19 @@ export default function CartDrawer() {
       >
         {/* Cabecera del Carrito */}
         <div className="px-5 pt-5 pb-3">
-          <div className="flex items-center justify-between pb-3 border-b border-gray-900">
+          <div className="flex items-center justify-between pb-3 border-b border-neutral-900">
             <div className="flex items-baseline gap-2">
               <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-black">
                 Carrito
               </h2>
-              <span className="text-base sm:text-lg font-normal text-gray-800">
+              <span className="text-base sm:text-lg font-normal text-neutral-800">
                 ({count} {count === 1 ? 'ítem' : 'ítems'})
               </span>
             </div>
             <button
               type="button"
               onClick={closeCart}
-              className="p-1.5 text-gray-800 hover:text-black hover:bg-gray-100 rounded-full transition-colors focus:outline-none"
+              className="p-1.5 text-neutral-800 hover:text-black hover:bg-neutral-100 rounded-full transition-colors focus:outline-none"
               aria-label="Cerrar carrito"
             >
               <X className="w-6 h-6" />
@@ -119,18 +119,18 @@ export default function CartDrawer() {
         </div>
 
         {/* Cuerpo / Lista de Productos */}
-        <div className="flex-1 overflow-y-auto px-5 py-2 divide-y divide-gray-100">
+        <div className="flex-1 overflow-y-auto px-5 py-2 divide-y divide-neutral-100">
           {items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-16 px-4">
-              <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-4 text-gray-400">
+              <div className="w-16 h-16 rounded-full bg-neutral-100 flex items-center justify-center mb-4 text-neutral-400">
                 <ShoppingBag className="w-8 h-8" />
               </div>
-              <p className="text-lg font-bold text-gray-900 mb-1">Tu carrito está vacío</p>
-              <p className="text-sm text-gray-500 mb-6">Agrega tus productos favoritos para empezar.</p>
+              <p className="text-lg font-bold text-neutral-900 mb-1">Tu carrito está vacío</p>
+              <p className="text-sm text-neutral-500 mb-6">Agrega tus productos favoritos para empezar.</p>
               <button
                 type="button"
                 onClick={() => { closeCart(); router.push('/productos'); }}
-                className="px-6 py-2.5 bg-black text-white text-sm font-semibold rounded-full hover:bg-zinc-800 transition-colors inline-flex items-center gap-2"
+                className="px-6 py-2.5 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-neutral-800 transition-colors inline-flex items-center gap-2"
               >
                 <span>Explorar catálogo</span>
                 <ArrowRight className="w-4 h-4" />
@@ -143,7 +143,7 @@ export default function CartDrawer() {
                 return (
                 <div key={itemKey} className="flex gap-3.5 items-start py-2 group">
                   {/* Imagen del Producto en marco nítido */}
-                  <div className="w-20 h-24 sm:w-24 sm:h-28 bg-white border border-gray-200 rounded-md p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                  <div className="w-20 h-24 sm:w-24 sm:h-28 bg-white border border-neutral-200 rounded-md p-1 flex items-center justify-center shrink-0 overflow-hidden">
                     <img
                       src={item.imageUrl}
                       alt={item.name}
@@ -165,7 +165,7 @@ export default function CartDrawer() {
                         <button
                           type="button"
                           onClick={() => removeItem(item.productId, item.variantId)}
-                          className="p-1 text-gray-700 hover:text-red-600 transition-colors shrink-0"
+                          className="p-1 text-neutral-700 hover:text-red-600 transition-colors shrink-0"
                           aria-label={`Eliminar ${item.name}`}
                         >
                           <Trash2 className="w-4 h-4" />
@@ -173,7 +173,7 @@ export default function CartDrawer() {
                       </div>
 
                       {item.variantName && (
-                        <p className="text-xs text-gray-500 font-medium mt-0.5">
+                        <p className="text-xs text-neutral-500 font-medium mt-0.5">
                           {item.variantName}
                         </p>
                       )}
@@ -188,12 +188,12 @@ export default function CartDrawer() {
                     {/* Selector de Cantidad + Precio */}
                     <div className="flex items-center justify-between mt-auto pt-1">
                       {/* Control de Cantidad con bordes negros */}
-                      <div className="border border-gray-900 rounded-lg flex items-center h-11 bg-white">
+                      <div className="border border-neutral-900 rounded-lg flex items-center h-11 bg-white">
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.productId, item.quantity - 1, item.variantId)}
                           disabled={item.quantity <= 1}
-                          className="px-2.5 h-full flex items-center justify-center text-gray-800 hover:bg-gray-100 disabled:opacity-30 text-xs font-semibold"
+                          className="px-2.5 h-full flex items-center justify-center text-neutral-800 hover:bg-neutral-100 disabled:opacity-30 text-xs font-semibold"
                           aria-label="Disminuir"
                         >
                           —
@@ -205,7 +205,7 @@ export default function CartDrawer() {
                           type="button"
                           onClick={() => updateQuantity(item.productId, item.quantity + 1, item.variantId)}
                           disabled={item.quantity >= item.stock}
-                          className="px-2.5 h-full flex items-center justify-center text-gray-800 hover:bg-gray-100 disabled:opacity-30 text-sm font-semibold"
+                          className="px-2.5 h-full flex items-center justify-center text-neutral-800 hover:bg-neutral-100 disabled:opacity-30 text-sm font-semibold"
                           aria-label="Aumentar"
                         >
                           +
@@ -227,7 +227,7 @@ export default function CartDrawer() {
 
         {/* Sección Inferior / Total */}
         {items.length > 0 && (
-          <div className="px-5 pb-5 pt-2 bg-white border-t border-gray-100">
+          <div className="px-5 pb-5 pt-2 bg-white border-t border-neutral-100">
             {/* Total Estimado */}
             <div className="flex items-baseline justify-between mb-4">
               <span className="text-lg sm:text-xl font-bold text-black">Subtotal</span>
@@ -238,20 +238,20 @@ export default function CartDrawer() {
 
             {/* Botones de Acción */}
             <div className="space-y-2.5 mb-3">
-              {/* Botón 1: Finalizar compra (Blanco con borde negro) */}
+              {/* Botón 1: Finalizar compra */}
               <button
                 type="button"
                 onClick={handleCheckout}
-                className="w-full bg-primary hover:bg-zinc-800 text-white rounded-lg py-3.5 font-bold text-sm sm:text-base text-center transition-all shadow-xs active:scale-[0.99] flex items-center justify-center cursor-pointer"
+                className="w-full bg-primary hover:bg-neutral-800 text-white rounded-lg py-3.5 font-bold text-sm sm:text-base text-center transition-colors shadow-sm active:scale-[0.99] flex items-center justify-center cursor-pointer"
               >
                 Finalizar compra
               </button>
 
-              {/* Botón 2: Ver carrito (Negro sólido) */}
+              {/* Botón 2: Ver carrito */}
               <button
                 type="button"
                 onClick={handleGoToCart}
-                className="w-full bg-white hover:bg-gray-50 text-primary border border-gray-300 rounded-lg py-3.5 font-bold text-sm sm:text-base text-center transition-all shadow-xs active:scale-[0.99] flex items-center justify-center cursor-pointer"
+                className="w-full bg-white hover:bg-neutral-50 text-primary border border-neutral-300 rounded-lg py-3.5 font-bold text-sm sm:text-base text-center transition-colors shadow-sm active:scale-[0.99] flex items-center justify-center cursor-pointer"
               >
                 Ver carrito
               </button>

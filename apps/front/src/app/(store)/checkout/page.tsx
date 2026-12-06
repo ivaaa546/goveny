@@ -310,17 +310,17 @@ export default function CheckoutPage() {
 
       {/* Modal/Banner de Conciliación de Precios/Stock (T-023, PA-007) */}
       {reconciliationNotice && reconciliationNotice.length > 0 && (
-        <div role="alert" className="mb-8 p-6 bg-blue-50 border border-blue-200 rounded-xl">
+        <div role="alert" className="mb-8 p-6 bg-amber-50 border border-amber-200 rounded-xl">
           <div className="flex items-start gap-3 mb-4">
-            <AlertCircle className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-bold text-blue-900 text-base">Actualización de resumen de compra</h3>
-              <p className="text-blue-800 text-sm mt-1">
+              <h3 className="font-bold text-amber-900 text-base">Actualización de resumen de compra</h3>
+              <p className="text-amber-800 text-sm mt-1">
                 Detectamos cambios recientes en disponibilidad o precios. Por favor confirma el nuevo resumen para continuar:
               </p>
             </div>
           </div>
-          <ul className="list-disc list-inside space-y-1 text-sm text-blue-900 mb-5 pl-2">
+          <ul className="list-disc list-inside space-y-1 text-sm text-amber-900 mb-5 pl-2">
             {reconciliationNotice.map((note, idx) => (
               <li key={idx}>{note}</li>
             ))}
@@ -332,7 +332,7 @@ export default function CheckoutPage() {
       )}
 
       <div className="flex flex-col lg:flex-row gap-8 max-w-6xl mx-auto">
-        <form id="checkout-form" onSubmit={handleSubmit} className="flex-1 bg-white border border-gray-200 rounded-lg p-6 md:p-8">
+        <form id="checkout-form" onSubmit={handleSubmit} className="flex-1 bg-white border border-neutral-200 rounded-lg p-6 md:p-8">
           <h2 className="text-xl font-bold mb-6 text-primary border-b pb-2">Datos personales</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
             <Input
@@ -377,7 +377,7 @@ export default function CheckoutPage() {
           <h2 className="text-xl font-bold mb-6 text-primary border-b pb-2">Dirección de entrega</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="w-full flex flex-col space-y-1">
-              <label htmlFor="checkout-department" className="text-sm font-medium text-gray-700">
+              <label htmlFor="checkout-department" className="text-sm font-medium text-neutral-700">
                 Departamento *
               </label>
               <select
@@ -387,7 +387,7 @@ export default function CheckoutPage() {
                 value={formData.department}
                 onChange={handleChange}
                 autoComplete="address-level1"
-                className="flex h-12 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
+                className="flex h-12 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
               >
                 <option value="">Selecciona un departamento...</option>
                 {DEPARTAMENTOS_GUATEMALA.map((dep) => (
@@ -436,7 +436,7 @@ export default function CheckoutPage() {
         </form>
 
         <div className="w-full lg:w-96 flex-shrink-0">
-          <div className="bg-white border border-gray-200 rounded-xl p-6 lg:sticky lg:top-40">
+          <div className="bg-white border border-neutral-200 rounded-xl p-6 lg:sticky lg:top-40">
             <h2 className="text-lg font-bold text-primary mb-4">Resumen del Pedido</h2>
             <div className="space-y-4 mb-6 max-h-60 overflow-y-auto pr-2">
               {items.map((item) => {
@@ -444,28 +444,28 @@ export default function CheckoutPage() {
                 return (
                   <div key={itemKey} className="flex justify-between text-sm">
                     <div className="flex flex-col pr-2">
-                      <span className="font-medium text-gray-800 line-clamp-1">{item.name}</span>
+                      <span className="font-medium text-neutral-800 line-clamp-1">{item.name}</span>
                       {item.variantName && (
-                        <span className="text-xs text-gray-500 font-medium">{item.variantName}</span>
+                        <span className="text-xs text-neutral-500 font-medium">{item.variantName}</span>
                       )}
-                      <span className="text-gray-500 text-xs mt-0.5">Cant: {item.quantity}</span>
+                      <span className="text-neutral-500 text-xs mt-0.5">Cant: {item.quantity}</span>
                     </div>
-                    <span className="text-gray-800 font-medium whitespace-nowrap">Q {(item.price * item.quantity).toFixed(2)}</span>
+                    <span className="text-neutral-800 font-medium whitespace-nowrap">Q {(item.price * item.quantity).toFixed(2)}</span>
                   </div>
                 );
               })}
             </div>
 
-            <div className="border-t border-gray-200 pt-4 space-y-2">
-              <div className="flex justify-between text-gray-600">
+            <div className="border-t border-neutral-200 pt-4 space-y-2">
+              <div className="flex justify-between text-neutral-600">
                 <span>Subtotal</span>
                 <span>Q {subtotal.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between text-gray-600">
+              <div className="flex justify-between text-neutral-600">
                 <span>Envío</span>
                 <span>
                   {settingsLoading ? (
-                    <span className="text-gray-400">Calculando...</span>
+                    <span className="text-neutral-400">Calculando...</span>
                   ) : shippingCost === null ? (
                     <span className="text-amber-600">Tarifa pendiente</span>
                   ) : shippingCost === 0 ? (
@@ -475,7 +475,7 @@ export default function CheckoutPage() {
                   )}
                 </span>
               </div>
-              <div className="flex justify-between font-bold text-xl text-primary tabular-nums mt-4 pt-4 border-t border-gray-200">
+              <div className="flex justify-between font-bold text-xl text-primary tabular-nums mt-4 pt-4 border-t border-neutral-200">
                 <span>Total a Pagar</span>
                 <span>Q {total.toFixed(2)}</span>
               </div>

@@ -198,7 +198,7 @@ export default function AdminInventario() {
                 setFilter(tab.id as InventoryFilter);
                 setPage(1);
               }}
-              className={`min-h-10 rounded-lg px-4 text-sm font-medium transition-colors ${
+              className={`min-h-11 rounded-lg px-4 text-sm font-medium transition-colors ${
                 filter === tab.id
                   ? 'bg-primary text-white'
                   : 'bg-white border border-neutral-200 text-neutral-600 hover:bg-neutral-50'
@@ -245,7 +245,7 @@ export default function AdminInventario() {
                     <div className="font-medium text-primary">{item.productName}</div>
                     {item.variantName ? (
                       <span className="inline-flex items-center gap-1.5 text-xs text-neutral-500 font-normal mt-0.5">
-                        <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                        <span className="inline-block w-1.5 h-1.5 rounded-full bg-neutral-900"></span>
                         {item.variantName}
                       </span>
                     ) : (
@@ -326,7 +326,7 @@ export default function AdminInventario() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-neutral-200 animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-neutral-200 motion-panel">
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h3 className="text-xl font-bold text-primary">Ajuste Manual de Inventario</h3>
@@ -473,7 +473,7 @@ export default function AdminInventario() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-neutral-200 max-h-[85vh] flex flex-col animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-neutral-200 max-h-[85vh] flex flex-col motion-panel">
             <div className="flex items-start justify-between pb-4 border-b border-neutral-100">
               <div>
                 <h3 className="text-xl font-bold text-primary">Historial de Movimientos</h3>
@@ -540,7 +540,7 @@ export default function AdminInventario() {
                               mov.reservedChange > 0
                                 ? 'text-amber-700'
                                 : mov.reservedChange < 0
-                                ? 'text-blue-700'
+                                ? 'text-neutral-700'
                                 : 'text-neutral-500'
                             }
                           >

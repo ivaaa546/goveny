@@ -47,7 +47,7 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
       <button
         type="button"
         onClick={() => setIsSearchOpen(!isSearchOpen)}
-        className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 text-gray-700 hover:text-accent rounded-full hover:bg-gray-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 text-neutral-700 hover:text-accent rounded-full hover:bg-neutral-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         aria-label={isSearchOpen ? 'Cerrar buscador' : 'Abrir buscador'}
         aria-expanded={isSearchOpen}
       >
@@ -58,7 +58,7 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 text-gray-700 hover:text-accent rounded-full hover:bg-gray-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 text-neutral-700 hover:text-accent rounded-full hover:bg-neutral-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         aria-label="Abrir menú de navegación"
         aria-expanded={isOpen}
       >
@@ -67,7 +67,7 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
 
       {/* Mobile Search Overlay Bar */}
       {isSearchOpen && (
-        <div className="fixed inset-x-0 top-16 z-40 bg-white border-b border-gray-200 px-4 py-3 shadow-md animate-in slide-in-from-top-2 duration-150">
+        <div className="fixed inset-x-0 top-16 z-40 bg-white border-b border-neutral-200 px-4 py-3 shadow-md motion-panel">
           <SearchBar />
         </div>
       )}
@@ -75,7 +75,7 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
       {/* Drawer Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 transition-opacity backdrop-blur-xs"
+          className="fixed inset-0 z-50 bg-black/50 transition-opacity backdrop-blur-sm"
           onClick={() => setIsOpen(false)}
           aria-hidden="true"
         />
@@ -93,7 +93,7 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
         aria-label="Menú principal de navegación"
       >
         {/* Drawer Header */}
-        <div className="h-16 px-4 border-b border-gray-200 flex items-center justify-between">
+        <div className="h-16 px-4 border-b border-neutral-200 flex items-center justify-between">
           <Link
             href="/"
             onClick={() => setIsOpen(false)}
@@ -105,7 +105,7 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
           <button
             type="button"
             onClick={() => setIsOpen(false)}
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-500 hover:text-gray-900 rounded-full hover:bg-gray-100"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-neutral-500 hover:text-neutral-900 rounded-full hover:bg-neutral-100"
             aria-label="Cerrar menú"
           >
             <X className="w-6 h-6" aria-hidden="true" />
@@ -113,25 +113,25 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
         </div>
 
         {/* Drawer Search */}
-        <div className="p-4 border-b border-gray-100">
+        <div className="p-4 border-b border-neutral-100">
           <SearchBar />
         </div>
 
         {/* Drawer Navigation Links */}
-        <div className="flex-1 overflow-y-auto px-4 py-3 divide-y divide-gray-100">
+        <div className="flex-1 overflow-y-auto px-4 py-3 divide-y divide-neutral-100">
           {/* Main Links */}
           <div className="py-2 space-y-1">
             <Link
               href="/"
               onClick={() => setIsOpen(false)}
-              className="flex items-center px-3 py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50 rounded-md"
+              className="flex items-center px-3 py-2.5 text-sm font-semibold text-neutral-800 hover:bg-neutral-50 rounded-md"
             >
               Inicio
             </Link>
             <Link
               href="/productos"
               onClick={() => setIsOpen(false)}
-              className="flex items-center px-3 py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50 rounded-md"
+              className="flex items-center px-3 py-2.5 text-sm font-semibold text-neutral-800 hover:bg-neutral-50 rounded-md"
             >
               Todos los productos
             </Link>
@@ -139,7 +139,7 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
 
           {/* Categories Section */}
           <div className="py-3">
-            <div className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+            <div className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-neutral-400 flex items-center gap-1.5">
               <span>Categorías</span>
             </div>
             <div className="mt-1 space-y-0.5">
@@ -149,7 +149,7 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
 
                 return (
                   <div key={cat.id} className="rounded-md">
-                    <div className="flex items-center justify-between px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md">
+                    <div className="flex items-center justify-between px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50 rounded-md">
                       <Link
                         href={`/categorias/${cat.slug}`}
                         onClick={() => setIsOpen(false)}
@@ -161,7 +161,7 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
                         <button
                           type="button"
                           onClick={() => toggleCategory(cat.id)}
-                          className="p-1 text-gray-400 hover:text-gray-700"
+                          className="p-1 text-neutral-400 hover:text-neutral-700"
                           aria-label={isExpanded ? `Colapsar ${cat.name}` : `Expandir ${cat.name}`}
                           aria-expanded={isExpanded}
                         >
@@ -177,7 +177,7 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
 
                     {/* Subcategories */}
                     {hasSubs && isExpanded && (
-                      <div className="pl-5 pr-2 py-1 space-y-0.5 animate-in fade-in slide-in-from-top-1 duration-150">
+                      <div className="pl-5 pr-2 py-1 space-y-0.5 motion-panel">
                         {cat.subCategories!.map((sub) => {
                           const hasSubChildren = Boolean(sub.subCategories && sub.subCategories.length > 0);
                           return (
@@ -185,7 +185,7 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
                               <Link
                                 href={`/categorias/${sub.slug}`}
                                 onClick={() => setIsOpen(false)}
-                                className="flex items-center px-2.5 py-2 text-sm text-gray-600 hover:text-accent rounded-md hover:bg-gray-50 transition-colors"
+                                className="flex items-center px-2.5 py-2 text-sm text-neutral-600 hover:text-accent rounded-md hover:bg-neutral-50 transition-colors"
                               >
                                 <span>{sub.name}</span>
                               </Link>
@@ -196,7 +196,7 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
                                       key={child.id}
                                       href={`/categorias/${child.slug}`}
                                       onClick={() => setIsOpen(false)}
-                                      className="block px-2.5 py-1.5 text-xs text-gray-500 hover:text-accent rounded-md hover:bg-gray-50 transition-colors"
+                                      className="block px-2.5 py-1.5 text-xs text-neutral-500 hover:text-accent rounded-md hover:bg-neutral-50 transition-colors"
                                     >
                                       {child.name}
                                     </Link>
@@ -217,7 +217,7 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
           {/* Quick Links Section */}
           {quickLinks.length > 0 && (
             <div className="py-3">
-              <div className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-gray-400">
+              <div className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-neutral-400">
                 Enlaces Rápidos
               </div>
               <div className="mt-1 space-y-0.5">
@@ -226,7 +226,7 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
                     key={idx}
                     href={link.url}
                     onClick={() => setIsOpen(false)}
-                    className="block px-3 py-2 text-sm text-gray-600 hover:text-primary hover:bg-gray-50 rounded-md"
+                    className="block px-3 py-2 text-sm text-neutral-600 hover:text-primary hover:bg-neutral-50 rounded-md"
                   >
                     {link.text}
                   </Link>

@@ -34,10 +34,10 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="w-full max-w-md bg-white p-8 rounded-xl  border border-gray-200">
+    <div className="w-full max-w-md bg-white p-8 rounded-xl  border border-neutral-200">
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-primary">Bienvenido de nuevo.</h1>
-        <p className="text-gray-500 text-sm mt-2">Inicia sesión para gestionar tu tienda.</p>
+        <p className="text-neutral-500 text-sm mt-2">Inicia sesión para gestionar tu tienda.</p>
       </div>
 
       <form onSubmit={handleLogin} className="space-y-4">

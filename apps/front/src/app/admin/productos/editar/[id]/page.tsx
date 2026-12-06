@@ -302,20 +302,20 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
   }
 
   return (
-    <div className="max-w-2xl bg-white border border-gray-200 rounded-xl p-8">
+    <div className="max-w-3xl bg-white border border-neutral-200 rounded-xl p-8">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-primary">Editar Producto</h1>
-        <Link href="/admin/productos" className="text-sm text-gray-500 hover:text-accent">Cancelar</Link>
+        <Link href="/admin/productos" className="text-sm text-neutral-500 hover:text-accent">Cancelar</Link>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input label="Nombre" required value={form.name} onChange={e => setForm({...form, name: e.target.value})} />
 
         <div className="flex flex-col space-y-1">
-          <label className="text-sm font-medium text-gray-700">Descripción</label>
+          <label className="text-sm font-medium text-neutral-700">Descripción</label>
           <textarea
             required
-            className="w-full rounded-lg border border-gray-300 p-2 text-sm"
+            className="w-full rounded-lg border border-neutral-300 p-2 text-sm"
             rows={4}
             value={form.description}
             onChange={e => setForm({...form, description: e.target.value})}
@@ -338,10 +338,10 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
         </div>
 
         <div className="flex flex-col space-y-1">
-          <label className="text-sm font-medium text-gray-700">Categoría o Subcategoría</label>
+          <label className="text-sm font-medium text-neutral-700">Categoría o Subcategoría</label>
           <select
             required
-            className="h-10 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white"
+            className="h-12 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm bg-white"
             value={form.categoryId}
             onChange={e => setForm({...form, categoryId: e.target.value})}
           >
@@ -351,15 +351,22 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
         </div>
 
         <div className="flex flex-col space-y-2 pt-2 border-t">
-          <label className="text-sm font-medium text-gray-700">Imágenes del producto (Máx 5)</label>
-          <input type="file" accept="image/*" multiple onChange={handleImageUpload} disabled={uploading || form.images.length >= 5} />
+          <label className="text-sm font-medium text-neutral-700">Imágenes del producto (Máx 5)</label>
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handleImageUpload}
+            disabled={uploading || form.images.length >= 5}
+            className="text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-neutral-100 file:text-neutral-700 hover:file:bg-neutral-200"
+          />
           {uploading && <span className="text-xs text-neutral-500">Subiendo imágenes a Cloudinary...</span>}
 
           {form.images.length > 0 && (
             <div className="flex flex-wrap gap-2 mt-2">
               {form.images.map((url, i) => (
                 <div key={i} className="relative group">
-                  <img src={url} alt="Preview" className="h-24 w-24 object-cover bg-gray-100 rounded border" />
+                  <img src={url} alt="Preview" className="h-24 w-24 object-cover bg-neutral-100 rounded border" />
                   {i === 0 && <span className="absolute bottom-0 left-0 bg-primary text-white text-[10px] px-1 w-full text-center">Principal</span>}
                   <button type="button" onClick={() => removeImage(i)} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100">×</button>
                 </div>
@@ -376,18 +383,18 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
       </form>
 
       {/* Sección de Gestión de Variantes de Producto (T-008, RF-001) */}
-      <div className="mt-10 pt-8 border-t border-gray-200">
+      <div className="mt-10 pt-8 border-t border-neutral-200">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Layers className="w-5 h-5 text-gray-800" />
-            <h2 className="text-xl font-bold text-gray-900">Variantes de este Producto</h2>
+            <Layers className="w-5 h-5 text-neutral-800" />
+            <h2 className="text-xl font-bold text-neutral-900">Variantes de este Producto</h2>
           </div>
-          <span className="text-xs font-semibold bg-gray-100 text-gray-700 px-2.5 py-1 rounded-full">
+          <span className="text-xs font-semibold bg-neutral-100 text-neutral-700 px-2.5 py-1 rounded-full">
             {variants.length} {variants.length === 1 ? 'variante' : 'variantes'}
           </span>
         </div>
 
-        <p className="text-xs text-gray-500 mb-6">
+        <p className="text-xs text-neutral-500 mb-6">
           Si defines variantes (por ejemplo, tallas o colores), cada una tendrá su propio SKU, precio y stock. Los clientes en la tienda deberán elegir una variante disponible para comprar.
         </p>
 
@@ -398,7 +405,7 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
               const isEditing = editingVariantId === v.id;
               if (isEditing) {
                 return (
-                  <div key={v.id} className="p-3 bg-gray-50 border border-black rounded-lg space-y-3">
+                  <div key={v.id} className="p-3 bg-neutral-50 border border-black rounded-lg space-y-3">
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       <Input
                         label="Nombre"
@@ -428,14 +435,14 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
                       <button
                         type="button"
                         onClick={() => setEditingVariantId(null)}
-                        className="px-3 py-1.5 text-xs text-gray-600 hover:text-black border border-gray-300 rounded-md"
+                        className="px-3 py-1.5 text-xs text-neutral-600 hover:text-black border border-neutral-300 rounded-md"
                       >
                         Cancelar
                       </button>
                       <button
                         type="button"
                         onClick={() => handleSaveEditVariant(v.id)}
-                        className="px-3 py-1.5 text-xs font-semibold bg-black text-white rounded-md hover:bg-zinc-800"
+                        className="px-3 py-1.5 text-xs font-semibold bg-primary text-white rounded-md hover:bg-neutral-800"
                       >
                         Guardar
                       </button>
@@ -447,26 +454,26 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
               return (
                 <div
                   key={v.id}
-                  className="flex items-center justify-between p-3.5 bg-gray-50 border border-gray-200 rounded-lg text-sm"
+                  className="flex items-center justify-between p-3.5 bg-neutral-50 border border-neutral-200 rounded-lg text-sm"
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1 pr-4">
                     {v.images && v.images.length > 0 ? (
                       <img src={v.images[0]} alt={v.name} className="h-10 w-10 object-cover rounded border bg-white shrink-0" />
                     ) : (
-                      <div className="h-10 w-10 flex items-center justify-center bg-gray-100 text-gray-400 rounded border shrink-0">
+                      <div className="h-10 w-10 flex items-center justify-center bg-neutral-100 text-neutral-400 rounded border shrink-0">
                         <ImageIcon className="w-4 h-4" />
                       </div>
                     )}
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-gray-900 truncate">{v.name}</span>
-                        <span className="text-xs font-mono bg-white px-2 py-0.5 border border-gray-200 rounded text-gray-600 shrink-0">
+                        <span className="font-semibold text-neutral-900 truncate">{v.name}</span>
+                        <span className="text-xs font-mono bg-white px-2 py-0.5 border border-neutral-200 rounded text-neutral-600 shrink-0">
                           {v.sku}
                         </span>
                       </div>
-                      <div className="flex items-center gap-4 text-xs text-gray-500 mt-1">
-                        <span>Precio: <strong className="text-gray-900">Q{Number(v.price).toFixed(2)}</strong></span>
-                        <span>Stock: <strong className={v.stock <= 0 ? 'text-red-600' : 'text-gray-900'}>{v.stock}</strong></span>
+                      <div className="flex items-center gap-4 text-xs text-neutral-500 mt-1">
+                        <span>Precio: <strong className="text-neutral-900">Q{Number(v.price).toFixed(2)}</strong></span>
+                        <span>Stock: <strong className={v.stock <= 0 ? 'text-red-600' : 'text-neutral-900'}>{v.stock}</strong></span>
                       </div>
                     </div>
                   </div>
@@ -475,7 +482,7 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
                     <button
                       type="button"
                       onClick={() => handleStartEditVariant(v)}
-                      className="p-1.5 text-gray-500 hover:text-black hover:bg-gray-200 rounded transition-colors"
+                      className="p-1.5 text-neutral-500 hover:text-black hover:bg-neutral-200 rounded transition-colors"
                       title="Editar variante"
                     >
                       <Edit2 className="w-4 h-4" />
@@ -483,7 +490,7 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
                     <button
                       type="button"
                       onClick={() => handleDeleteVariant(v.id)}
-                      className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
+                      className="p-1.5 text-neutral-500 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
                       title="Eliminar variante"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -494,16 +501,16 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
             })}
           </div>
         ) : (
-          <div className="p-4 bg-gray-50 border border-dashed border-gray-200 rounded-lg text-center mb-6">
-            <p className="text-xs text-gray-500">
+          <div className="p-4 bg-neutral-50 border border-dashed border-neutral-200 rounded-lg text-center mb-6">
+            <p className="text-xs text-neutral-500">
               Este producto no tiene variantes y se vende como producto simple.
             </p>
           </div>
         )}
 
         {/* Formulario para agregar nueva variante */}
-        <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl">
-          <h3 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-1.5">
+        <div className="p-4 bg-neutral-50 border border-neutral-200 rounded-xl">
+          <h3 className="text-sm font-bold text-neutral-900 mb-3 flex items-center gap-1.5">
             <Plus className="w-4 h-4" />
             Agregar Nueva Variante
           </h3>
@@ -545,13 +552,13 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
             </div>
 
             {/* Subida de foto para la variante */}
-            <div className="space-y-2 pt-2 border-t border-gray-200">
+            <div className="space-y-2 pt-2 border-t border-neutral-200">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-gray-700 flex items-center gap-1.5">
-                  <ImageIcon className="w-3.5 h-3.5 text-gray-500" />
+                <label className="text-xs font-medium text-neutral-700 flex items-center gap-1.5">
+                  <ImageIcon className="w-3.5 h-3.5 text-neutral-500" />
                   Foto de la variante / color (Opcional - Máx 3)
                 </label>
-                <span className="text-[11px] text-gray-400">Se muestra al seleccionar esta opción</span>
+                <span className="text-[11px] text-neutral-400">Se muestra al seleccionar esta opción</span>
               </div>
               <input
                 type="file"
@@ -559,9 +566,9 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
                 multiple
                 onChange={handleVariantImageUpload}
                 disabled={uploadingVariantImg || variantForm.images.length >= 3}
-                className="text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-medium file:bg-white file:border-gray-300 file:border hover:file:bg-gray-100"
+                className="text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-medium file:bg-white file:border-neutral-300 file:border hover:file:bg-neutral-100"
               />
-              {uploadingVariantImg && <span className="text-xs text-gray-500">Subiendo foto de variante...</span>}
+              {uploadingVariantImg && <span className="text-xs text-neutral-500">Subiendo foto de variante...</span>}
               {variantForm.images.length > 0 && (
                 <div className="flex gap-2 pt-1">
                   {variantForm.images.map((imgUrl, idx) => (

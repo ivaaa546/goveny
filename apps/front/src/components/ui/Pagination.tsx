@@ -82,7 +82,7 @@ export const Pagination = ({
                   aria-current={isActive ? 'page' : undefined}
                   className={`h-9 min-w-9 px-2 rounded-lg text-xs font-semibold transition-colors ${
                     isActive
-                      ? 'bg-neutral-900 text-white shadow-xs'
+                      ? 'bg-neutral-900 text-white shadow-sm'
                       : 'border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
                   }`}
                 >

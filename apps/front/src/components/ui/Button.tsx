@@ -19,7 +19,7 @@ export const Button: React.FC<ButtonProps> = ({
   const variants = {
     primary: 'bg-primary text-white hover:bg-black',
     secondary: 'bg-accent text-white hover:bg-accent-hover',
-    outline: 'border border-neutral-300 text-primary hover:bg-gray-50',
+    outline: 'border border-neutral-300 text-primary hover:bg-neutral-50',
     danger: 'bg-red-600 text-white hover:bg-red-700',
   };
 

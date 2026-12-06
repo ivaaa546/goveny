@@ -112,24 +112,24 @@ export default function AdminOrders() {
           ))}
         </div>
       </div>
-      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
+      <div className="bg-white border border-neutral-200 rounded-xl overflow-x-auto">
         <table className="w-full text-left border-collapse text-sm">
-          <thead className="bg-gray-50 border-b border-gray-200">
+          <thead className="bg-neutral-50 border-b border-neutral-200">
             <tr>
-              <th className="p-4 text-gray-600">Orden</th>
-              <th className="p-4 text-gray-600">Fecha</th>
-              <th className="p-4 text-gray-600">Cliente</th>
-              <th className="p-4 text-gray-600">Total</th>
-              <th className="p-4 text-gray-600">Estado</th>
-              <th className="p-4 text-gray-600">Acción</th>
+              <th className="p-4 text-neutral-600">Orden</th>
+              <th className="p-4 text-neutral-600">Fecha</th>
+              <th className="p-4 text-neutral-600">Cliente</th>
+              <th className="p-4 text-neutral-600">Total</th>
+              <th className="p-4 text-neutral-600">Estado</th>
+              <th className="p-4 text-neutral-600">Acción</th>
             </tr>
           </thead>
           <tbody>
             {paginatedOrders.map((o) => (
-              <tr key={o.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
+              <tr key={o.id} className="border-b border-neutral-100 last:border-0 hover:bg-neutral-50">
                 <td className="p-4 font-bold text-accent">{o.orderNumber}</td>
-                <td className="p-4 text-gray-500">{new Date(o.createdAt).toLocaleDateString()}</td>
-                <td className="p-4 text-gray-800">{o.customerName}</td>
+                <td className="p-4 text-neutral-500">{new Date(o.createdAt).toLocaleDateString()}</td>
+                <td className="p-4 text-neutral-800">{o.customerName}</td>
                 <td className="p-4 font-medium text-primary">Q {parseFloat(o.total).toFixed(2)}</td>
                 <td className="p-4">
                   <Badge variant={getStatusColor(o.status) as any}>{o.status}</Badge>
@@ -143,7 +143,7 @@ export default function AdminOrders() {
             ))}
             {filteredOrders.length === 0 && (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-gray-500">
+                <td colSpan={6} className="p-8 text-center text-neutral-500">
                   {search ? `No se encontraron pedidos para "${search}".` : 'No hay pedidos.'}
                 </td>
               </tr>

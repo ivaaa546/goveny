@@ -31,7 +31,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
               aria-label={`Ver imagen ${idx + 1} de ${productName}`}
               aria-pressed={currentIndex === idx}
               className={`relative w-16 h-16 md:w-20 md:h-20 flex-shrink-0 rounded-lg overflow-hidden border-2 transition-all ${
-                currentIndex === idx ? 'border-primary shadow-md' : 'border-gray-200 hover:border-gray-300 opacity-70 hover:opacity-100'
+                currentIndex === idx ? 'border-primary shadow-md' : 'border-neutral-200 hover:border-neutral-300 opacity-70 hover:opacity-100'
               }`}
             >
               <img src={img} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
