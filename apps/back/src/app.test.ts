@@ -50,20 +50,46 @@ describe('Base de Fastify', () => {
     assert.deepEqual(res.json(), { id: 'CAM-001' })
   })
 
-  it('permite cualquier origen y todos los métodos de la API', async () => {
-    const simple = await app.inject({ url: '/health', headers: { origin: 'http://example.com' } })
-    assert.equal(simple.headers['access-control-allow-origin'], '*')
+  it('permite solo el origen de la tienda y todos los métodos de la API', async () => {
+    const origin = 'http://localhost:3000'
+    const allowed = await app.inject({ url: '/health', headers: { origin } })
+    assert.equal(allowed.headers['access-control-allow-origin'], origin)
+    const foreign = await app.inject({ url: '/health', headers: { origin: 'http://example.com' } })
+    assert.equal(foreign.headers['access-control-allow-origin'], undefined)
 
     const preflight = await app.inject({
       method: 'OPTIONS',
       url: '/probe/body',
-      headers: { origin: 'http://example.com', 'access-control-request-method': 'PATCH' },
+      headers: { origin, 'access-control-request-method': 'PATCH' },
     })
     assert.equal(preflight.statusCode, 204)
     for (const method of ['GET', 'PUT', 'PATCH', 'POST', 'DELETE']) {
       assert.match(String(preflight.headers['access-control-allow-methods']), new RegExp(method))
     }
     assert.equal((await app.inject({ method: 'OPTIONS', url: '/probe/body' })).statusCode, 204)
+  })
+
+  it('toma los orígenes permitidos de CORS_ORIGIN', async () => {
+    process.env.CORS_ORIGIN = 'https://tienda.example/, https://www.tienda.example'
+    const configured = buildApp()
+    delete process.env.CORS_ORIGIN
+    for (const [origin, expected] of [
+      ['https://tienda.example', 'https://tienda.example'],
+      ['https://www.tienda.example', 'https://www.tienda.example'],
+      ['http://localhost:3000', undefined],
+    ] as const) {
+      const res = await configured.inject({ url: '/health', headers: { origin } })
+      assert.equal(res.headers['access-control-allow-origin'], expected, origin)
+    }
+    await configured.close()
+  })
+
+  it('envía las cabeceras de seguridad', async () => {
+    const res = await app.inject({ url: '/health' })
+    assert.equal(res.headers['x-content-type-options'], 'nosniff')
+    assert.equal(res.headers['x-frame-options'], 'SAMEORIGIN')
+    assert.match(String(res.headers['strict-transport-security']), /max-age=\d+/)
+    assert.match(String(res.headers['content-security-policy']), /default-src 'self'/)
   })
 
   it('trata un body JSON vacío como un objeto vacío', async () => {

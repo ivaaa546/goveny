@@ -15,7 +15,8 @@ export default function MetaPixel() {
       .catch(() => setPixelId(envPixelId));
   }, []);
 
-  if (!pixelId) return null;
+  // El ID se inserta en un script: solo dígitos, también para valores ya guardados.
+  if (!pixelId || !/^\d+$/.test(pixelId)) return null;
 
   return <>
     <Script id="meta-pixel" strategy="afterInteractive">

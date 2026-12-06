@@ -48,9 +48,10 @@ Requisitos: **Node.js 22**, **pnpm 11** y **PostgreSQL** (el usuario de
 6. Abre la tienda en <http://localhost:3000> y el panel de administración en
    <http://localhost:3000/admin>. La API responde en <http://localhost:3001/api>.
 
-El seed crea la única cuenta de administrador con `ADMIN_EMAIL` y `ADMIN_PASSWORD`. Si no
-están definidas, usa valores por defecto de desarrollo que están en
-`apps/back/prisma/seed.ts`: defínelas siempre fuera del entorno local.
+El seed crea la única cuenta de administrador con `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
+`ADMIN_PASSWORD` es obligatoria para crearla: si falta, el seed se detiene. `ADMIN_EMAIL`
+tiene un valor por defecto de desarrollo. El seed no cambia la contraseña de una cuenta que
+ya existe.
 
 ## Roles de la base de datos
 
@@ -129,8 +130,10 @@ las variables del shell ganan sobre ambos. Los comandos de Prisma y
 | `CLOUDINARY_API_KEY` | Sí | Credenciales de Cloudinary |
 | `CLOUDINARY_API_SECRET` | Sí | Credenciales de Cloudinary |
 | `PORT` | No | Puerto de la API; por defecto `3001` |
+| `CORS_ORIGIN` | En producción | Orígenes de la tienda separados por comas; por defecto solo `http://localhost:3000` |
+| `TRUST_PROXY` | Detrás de un proxy | IP o rangos CIDR de los proxies propios, separados por comas; sin ella el límite de solicitudes ve la IP del proxy |
 | `ADMIN_EMAIL` | Solo seed | Correo de la cuenta de administrador que crea el seed |
-| `ADMIN_PASSWORD` | Solo seed | Contraseña de esa cuenta |
+| `ADMIN_PASSWORD` | Solo seed | Contraseña de esa cuenta; obligatoria para crearla |
 
 ### `apps/front/.env.local`
 

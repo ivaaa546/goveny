@@ -6,6 +6,7 @@ export type ErrorCategory =
   | 'STOCK_CONFLICT'
   | 'PRICE_CONFLICT'
   | 'CONFLICT'
+  | 'TOO_MANY_REQUESTS'
   | 'EXTERNAL_SERVICE_ERROR'
   | 'INTERNAL_ERROR'
 
@@ -55,6 +56,10 @@ export class AppError extends Error {
 
   static conflict(message = 'Conflicto en la operación', details?: unknown): AppError {
     return new AppError(409, 'CONFLICT', message, details)
+  }
+
+  static tooManyRequests(): AppError {
+    return new AppError(429, 'TOO_MANY_REQUESTS', 'Demasiadas solicitudes. Inténtalo de nuevo más tarde')
   }
 
   static externalService(message = 'El servicio externo no se encuentra disponible temporalmente'): AppError {
@@ -126,6 +131,7 @@ function getStandardMessage(code: ErrorCategory): string {
     case 'STOCK_CONFLICT': return 'Conflicto de inventario'
     case 'PRICE_CONFLICT': return 'Conflicto de precios'
     case 'CONFLICT': return 'Conflicto en la operación'
+    case 'TOO_MANY_REQUESTS': return 'Demasiadas solicitudes. Inténtalo de nuevo más tarde'
     case 'EXTERNAL_SERVICE_ERROR': return 'Error de servicio externo'
     case 'INTERNAL_ERROR':
     default:

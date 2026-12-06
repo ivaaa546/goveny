@@ -91,12 +91,13 @@ describe('Contrato HTTP', () => {
       assert.equal((await call('GET', '/api/unknown')).status, 404)
     })
 
-    it('permite cualquier origen y responde las peticiones preflight', async () => {
-      const simple = await call('GET', '/api/products', { headers: { Origin: 'http://example.com' } })
-      assert.equal(simple.headers.get('access-control-allow-origin'), '*')
+    it('permite el origen de la tienda y responde las peticiones preflight', async () => {
+      const origin = 'http://localhost:3000'
+      const simple = await call('GET', '/api/products', { headers: { Origin: origin } })
+      assert.equal(simple.headers.get('access-control-allow-origin'), origin)
 
       const preflight = await call('OPTIONS', '/api/admin/products', {
-        headers: { Origin: 'http://example.com', 'Access-Control-Request-Method': 'PATCH' },
+        headers: { Origin: origin, 'Access-Control-Request-Method': 'PATCH' },
       })
       assert.equal(preflight.status, 204)
       assert.match(preflight.headers.get('access-control-allow-methods') ?? '', /PATCH/)

@@ -1,9 +1,10 @@
 import type { FastifyInstance } from 'fastify'
 import * as ctrl from './orders.controller'
 import { protectAdminRoutes } from '../../plugins/auth'
+import type { RateLimits } from '../../plugins/rate-limit'
 
-export async function ordersRoutes(app: FastifyInstance) {
-  app.post('/', ctrl.createOrder)
+export async function ordersRoutes(app: FastifyInstance, { rateLimit }: { rateLimit: RateLimits['orders'] }) {
+  app.post('/', { config: { rateLimit } }, ctrl.createOrder)
 }
 
 export async function ordersAdminRoutes(app: FastifyInstance) {

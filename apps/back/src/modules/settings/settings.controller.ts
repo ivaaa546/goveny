@@ -3,6 +3,13 @@ import type { ApiRequest } from '../../types/http'
 import * as settingsService from './settings.service'
 import { ShippingType } from '../../types/domain'
 import { AppError } from '../../lib/errors'
+import {
+  validateBanner,
+  validateBanners,
+  validateMetaPixelId,
+  validateQuickLinks,
+  validateUrl,
+} from './settings.validation'
 
 export async function getSettings(req: ApiRequest, reply: FastifyReply) {
   const settings = await settingsService.getSettings()
@@ -34,7 +41,7 @@ export async function updateStoreName(req: ApiRequest, reply: FastifyReply) {
 }
 
 export async function updateLogo(req: ApiRequest, reply: FastifyReply) {
-  const settings = await settingsService.updateLogo(String(req.body.logoUrl || '').trim())
+  const settings = await settingsService.updateLogo(validateUrl(String(req.body.logoUrl || '')))
   return reply.send({ logoUrl: settings.logoUrl })
 }
 
@@ -47,13 +54,13 @@ export async function updateFooter(req: ApiRequest, reply: FastifyReply) {
 }
 
 export async function updateMetaPixel(req: ApiRequest, reply: FastifyReply) {
-  const settings = await settingsService.updateMetaPixel(String(req.body.metaPixelId || '').trim())
+  const settings = await settingsService.updateMetaPixel(validateMetaPixelId(req.body.metaPixelId))
   return reply.send({ metaPixelId: settings.metaPixelId })
 }
 
 export async function updateQuickLinks(req: ApiRequest, reply: FastifyReply) {
   const { active, links } = req.body
-  const settings = await settingsService.updateQuickLinks({ active: Boolean(active), links: links || [] })
+  const settings = await settingsService.updateQuickLinks({ active: Boolean(active), links: validateQuickLinks(links) })
   return reply.send(settings)
 }
 
@@ -71,16 +78,13 @@ export async function updateShipping(req: ApiRequest, reply: FastifyReply) {
 }
 
 export async function updateBanner(req: ApiRequest, reply: FastifyReply) {
-  const { imageUrl, text, linkUrl } = req.body
+  const { imageUrl, text, linkUrl } = validateBanner(req.body)
   const settings = await settingsService.updateBanner({ imageUrl, text, linkUrl })
   return reply.send(settings)
 }
 
 export async function updateBannerSlider(req: ApiRequest, reply: FastifyReply) {
   const { banners } = req.body
-  if (banners && !Array.isArray(banners)) {
-    throw AppError.badRequest('El formato de banners debe ser una lista')
-  }
-  const result = await settingsService.updateBannerSlider(banners || [])
+  const result = await settingsService.updateBannerSlider(validateBanners(banners))
   return reply.send(result)
 }
