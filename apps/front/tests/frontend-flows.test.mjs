@@ -36,7 +36,7 @@ test('T-034: confirmación no confía solo en URL y deduplica Meta Purchase', ()
 });
 
 test('T-034: configuración administrativa libera loading y ofrece reintento ante fallo', () => {
-  const source = read('src/app/admin/configuracion/page.tsx');
+  const source = read('src/components/admin/SettingsPage.tsx');
   assert.match(source, /finally \{\s*setLoading\(false\);\s*\}/);
   assert.match(source, /No se pudo cargar la configuración/);
   assert.match(source, /onClick=\{loadSettings\}/);
