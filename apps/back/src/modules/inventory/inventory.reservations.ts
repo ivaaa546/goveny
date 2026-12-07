@@ -3,6 +3,23 @@ import * as repository from './inventory.repository'
 import { InventoryMovementType } from '@prisma/client'
 import { AppError } from '../../lib/errors'
 
+interface ArticuloOrdenable {
+  productId: string
+  variantId?: string | null
+}
+
+/**
+ * Orden determinístico por artículo (variante o producto). Todas las transacciones
+ * bloquean filas en el mismo orden, lo que evita interbloqueos entre pedidos concurrentes.
+ */
+function ordenarPorArticulo<T>(elementos: T[], articulo: (e: T) => ArticuloOrdenable): T[] {
+  const clave = (e: T) => {
+    const { variantId, productId } = articulo(e)
+    return variantId ? `var:${variantId}` : `prod:${productId}`
+  }
+  return [...elementos].sort((a, b) => clave(a).localeCompare(clave(b)))
+}
+
 // -------------------------------------------------------------
 // COMANDOS INTERNOS TRANSACCIONALES PARA PEDIDOS (DT-004, DT-005)
 // -------------------------------------------------------------
@@ -21,11 +38,7 @@ export async function reserveOrderInventory(
   orderNumber: string,
   items: OrderItemToReserve[]
 ): Promise<void> {
-  const sorted = [...items].sort((a, b) => {
-    const keyA = a.variantId ? `var:${a.variantId}` : `prod:${a.productId}`
-    const keyB = b.variantId ? `var:${b.variantId}` : `prod:${b.productId}`
-    return keyA.localeCompare(keyB)
-  })
+  const sorted = ordenarPorArticulo(items, (e) => e)
 
   for (const item of sorted) {
     const affectedRows = await repository.reserveStock(tx, item, item.quantity)
@@ -74,11 +87,7 @@ export async function shipOrderInventory(
     return
   }
 
-  const sorted = [...order.items].sort((a, b) => {
-    const keyA = a.variantId ? `var:${a.variantId}` : `prod:${a.productId}`
-    const keyB = b.variantId ? `var:${b.variantId}` : `prod:${b.productId}`
-    return keyA.localeCompare(keyB)
-  })
+  const sorted = ordenarPorArticulo(order.items, (e) => e)
 
   for (const item of sorted) {
     await repository.shipStock(tx, item, item.quantity)
@@ -122,11 +131,7 @@ export async function releaseOrderInventory(
     throw AppError.conflict('Conflicto concurrente al cancelar el pedido')
   }
 
-  const sorted = [...order.items].sort((a, b) => {
-    const keyA = a.variantId ? `var:${a.variantId}` : `prod:${a.productId}`
-    const keyB = b.variantId ? `var:${b.variantId}` : `prod:${b.productId}`
-    return keyA.localeCompare(keyB)
-  })
+  const sorted = ordenarPorArticulo(order.items, (e) => e)
 
   // Caso 1: Nuevo pedido con inventario reservado (y no despachado) -> liberar reserva
   if (order.inventoryReserved && !order.inventoryShipped) {
@@ -232,11 +237,7 @@ export async function restoreOrderInventory(
     requested,
     item: orderItemsById.get(requested.orderItemId)!,
   }))
-  const sorted = selectedItems.sort((a, b) => {
-    const keyA = a.item.variantId ? `var:${a.item.variantId}` : `prod:${a.item.productId}`
-    const keyB = b.item.variantId ? `var:${b.item.variantId}` : `prod:${b.item.productId}`
-    return keyA.localeCompare(keyB)
-  })
+  const sorted = ordenarPorArticulo(selectedItems, (e) => e.item)
 
   for (const { item, requested } of sorted) {
     const shouldRestock = requested.condition === 'APTO_VENTA' && requested.restocked !== false
