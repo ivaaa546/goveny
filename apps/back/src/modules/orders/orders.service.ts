@@ -16,7 +16,7 @@ import {
   shipOrderInventory,
   releaseOrderInventory,
   restoreOrderInventory,
-} from '../inventory/inventory.service'
+} from '../inventory/inventory.reservations'
 
 /**
  * Genera el siguiente número de pedido único y creciente desde la secuencia de PostgreSQL (T-011, T-016, DT-003).

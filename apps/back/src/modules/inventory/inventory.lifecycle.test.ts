@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { resetAndSeedIsolatedDb, testPrisma } from '../../../scripts/setup-test-db'
 import * as inventoryService from './inventory.service'
+import * as reservations from './inventory.reservations'
 import { createOrder, advanceStatus, cancelOrder, returnOrder } from '../orders/orders.service'
 import { OrderStatus } from '../../types/domain'
 
@@ -47,7 +48,7 @@ test('T-006: Ciclo completo de Inventario, Reservas, Despacho, Cancelación y Pe
     // 4. CL-008: Transición idempotente no duplica salida física
     // Llamar directamente a shipOrderInventory en el mismo pedido no produce cambios
     await testPrisma.$transaction(async (tx) => {
-      await inventoryService.shipOrderInventory(tx, order.orderId)
+      await reservations.shipOrderInventory(tx, order.orderId)
     })
 
     const afterDoubleShip = await inventoryService.getInventoryItemById('CAM-001')

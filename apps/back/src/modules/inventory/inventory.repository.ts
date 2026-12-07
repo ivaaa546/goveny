@@ -44,6 +44,21 @@ export function findMovements(where: Prisma.InventoryMovementWhereInput, skip: n
   ])
 }
 
+/**
+ * Movimientos de un artículo: por variante si la tiene, o del producto simple.
+ * También incluye los registrados por SKU.
+ */
+export function findMovementsForTarget(
+  target: { variantId: string | null; productId: string; sku: string },
+  skip: number,
+  take: number
+) {
+  const where: Prisma.InventoryMovementWhereInput = target.variantId
+    ? { OR: [{ variantId: target.variantId }, { sku: target.sku }] }
+    : { OR: [{ productId: target.productId, variantId: null }, { sku: target.sku }] }
+  return findMovements(where, skip, take)
+}
+
 export function createMovement(tx: Transaction, data: Prisma.InventoryMovementUncheckedCreateInput) {
   return tx.inventoryMovement.create({ data })
 }
