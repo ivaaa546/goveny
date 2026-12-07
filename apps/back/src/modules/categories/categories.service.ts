@@ -16,8 +16,8 @@ export async function create(data: {
   name: string
   slug?: string
   description?: string
-  imageUrl?: string
-  parentId?: string
+  imageUrl?: string | null
+  parentId?: string | null
 }) {
   const slug = data.slug || data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
   return repository.create({ ...data, slug })
@@ -25,7 +25,7 @@ export async function create(data: {
 
 export async function update(
   id: string,
-  data: { name?: string; slug?: string; description?: string; imageUrl?: string; parentId?: string | null }
+  data: { name?: string; slug?: string; description?: string; imageUrl?: string | null; parentId?: string | null }
 ) {
   const existing = await repository.findById(id)
   if (!existing) {
