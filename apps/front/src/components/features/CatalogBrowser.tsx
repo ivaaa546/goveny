@@ -7,6 +7,7 @@ import { ArrowUpDown, RotateCcw } from 'lucide-react';
 import { Category, Product } from '@/types';
 import { CatalogSort, filterAndSortCatalog, parseCatalogSort } from '@/lib/catalog';
 import { ProductCard } from './ProductCard';
+import { CategoryIcon } from '@/components/ui/CategoryIcon';
 
 interface CatalogBrowserProps {
   title: string;
@@ -117,11 +118,12 @@ export const CatalogBrowser = ({
                 <li key={c.id}>
                   <Link
                     href={`/categorias/${c.slug}`}
-                    className={`block py-2.5 text-sm transition-colors hover:text-accent ${
+                    className={`flex items-center gap-2 py-2.5 text-sm transition-colors hover:text-accent ${
                       activeCategorySlug === c.slug ? 'font-bold text-primary' : 'text-neutral-600'
                     }`}
                   >
-                    {c.name}
+                    <CategoryIcon imageUrl={c.imageUrl} className="h-4 w-4 shrink-0" />
+                    <span className="truncate">{c.name}</span>
                   </Link>
                 </li>
               ))}

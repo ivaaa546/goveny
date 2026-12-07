@@ -5,8 +5,17 @@ import { fetcher } from '@/services/api';
 import { Category } from '@/types';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
 import { Badge } from '@/components/ui/BadgeCard';
+import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { Pagination } from '@/components/ui/Pagination';
+import {
+  CATEGORY_ICONS,
+  CategoryIconKey,
+  encodeCategoryIcon,
+  isCustomCategoryImageUrl,
+  parseCategoryIconKey,
+} from '@/lib/categoryIcons';
 import { Search, X } from 'lucide-react';
 
 export default function AdminCategories() {
@@ -23,6 +32,8 @@ export default function AdminCategories() {
   const [newCatName, setNewCatName] = useState('');
   const [newCatDesc, setNewCatDesc] = useState('');
   const [newCatParentId, setNewCatParentId] = useState('');
+  const [newCatIcon, setNewCatIcon] = useState<CategoryIconKey | ''>('');
+  const [preservedCustomImage, setPreservedCustomImage] = useState<string | null>(null);
 
   const loadCategories = async () => {
     try {
@@ -44,6 +55,8 @@ export default function AdminCategories() {
     setNewCatName('');
     setNewCatDesc('');
     setNewCatParentId('');
+    setNewCatIcon('');
+    setPreservedCustomImage(null);
     setIsFormOpen(true);
   };
 
@@ -52,6 +65,8 @@ export default function AdminCategories() {
     setNewCatName(cat.name);
     setNewCatDesc(cat.description || '');
     setNewCatParentId(cat.parentId || '');
+    setNewCatIcon(parseCategoryIconKey(cat.imageUrl) || '');
+    setPreservedCustomImage(isCustomCategoryImageUrl(cat.imageUrl) ? cat.imageUrl || null : null);
     setIsFormOpen(true);
   };
 
@@ -63,10 +78,15 @@ export default function AdminCategories() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      const resolvedImageUrl = newCatIcon
+        ? encodeCategoryIcon(newCatIcon)
+        : preservedCustomImage;
+
       const body = JSON.stringify({
         name: newCatName,
         description: newCatDesc,
-        parentId: newCatParentId || null
+        parentId: newCatParentId || null,
+        imageUrl: resolvedImageUrl,
       });
 
       if (editingCat) {
@@ -172,29 +192,72 @@ export default function AdminCategories() {
       {error && <div className="bg-red-50 text-red-600 p-4 mb-6 rounded">{error}</div>}
 
       {isFormOpen && (
-        <form onSubmit={handleSubmit} className="bg-white p-6 border border-neutral-200 rounded-xl mb-8 max-w-md">
+        <form onSubmit={handleSubmit} className="bg-white p-6 border border-neutral-200 rounded-xl mb-8 max-w-2xl">
           <h2 className="text-lg font-bold mb-4 text-primary">
             {editingCat ? 'Editar Categoría' : 'Crear Categoría'}
           </h2>
           <div className="space-y-4">
             <Input label="Nombre *" required value={newCatName} onChange={(e) => setNewCatName(e.target.value)} />
             <Input label="Descripción" value={newCatDesc} onChange={(e) => setNewCatDesc(e.target.value)} />
+            <Select
+              label="Categoría Padre (Opcional)"
+              value={newCatParentId}
+              onChange={(e) => setNewCatParentId(e.target.value)}
+            >
+              <option value="">Ninguna (Categoría Principal)</option>
+              {categories.map((c) =>
+                c.id !== editingCat?.id ? (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ) : null
+              )}
+            </Select>
+
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-1">Categoría Padre (Opcional)</label>
-              <select
-                className="w-full border border-neutral-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent bg-white"
-                value={newCatParentId}
-                onChange={(e) => setNewCatParentId(e.target.value)}
-              >
-                <option value="">Ninguna (Categoría Principal)</option>
-                {categories.map(c => (
-                  // Evitar que una categoría sea padre de sí misma
-                  c.id !== editingCat?.id && (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  )
-                ))}
-              </select>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium text-neutral-700">Ícono (Opcional)</span>
+                {(newCatIcon || preservedCustomImage) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNewCatIcon('');
+                      setPreservedCustomImage(null);
+                    }}
+                    className="text-xs font-medium text-neutral-500 hover:text-primary"
+                  >
+                    Quitar ícono
+                  </button>
+                )}
+              </div>
+              <div className="grid grid-cols-4 sm:grid-cols-7 gap-2" role="radiogroup" aria-label="Seleccionar ícono de categoría">
+                {CATEGORY_ICONS.map((entry) => {
+                  const isSelected = newCatIcon === entry.key;
+                  return (
+                    <button
+                      key={entry.key}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      title={entry.label}
+                      onClick={() => {
+                        setNewCatIcon(isSelected ? '' : entry.key);
+                        setPreservedCustomImage(null);
+                      }}
+                      className={`flex flex-col items-center justify-center gap-1 rounded-lg border p-2 text-[11px] font-medium transition-colors ${
+                        isSelected
+                          ? 'border-primary bg-primary text-white'
+                          : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400 hover:bg-neutral-50'
+                      }`}
+                    >
+                      <CategoryIcon iconKey={entry.key} className="h-4 w-4" />
+                      <span className="truncate w-full text-center">{entry.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+
             <Button type="submit">{editingCat ? 'Actualizar Categoría' : 'Guardar Categoría'}</Button>
           </div>
         </form>
@@ -214,8 +277,17 @@ export default function AdminCategories() {
             {paginatedCategories.map((cat) => (
               <tr key={cat.id} className="border-b border-neutral-100 last:border-0 hover:bg-neutral-50 transition-colors">
                 <td className="p-4">
-                  <span className="font-medium text-primary block">{cat.name}</span>
-                  <span className="text-xs text-neutral-400">/{cat.slug}</span>
+                  <div className="flex items-center gap-2.5">
+                    {cat.imageUrl && (
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-neutral-50 text-primary">
+                        <CategoryIcon imageUrl={cat.imageUrl} className="h-4 w-4" />
+                      </span>
+                    )}
+                    <div>
+                      <span className="font-medium text-primary block">{cat.name}</span>
+                      <span className="text-xs text-neutral-400">/{cat.slug}</span>
+                    </div>
+                  </div>
                 </td>
                 <td className="p-4 text-sm text-neutral-600">
                   {cat.parent ? (

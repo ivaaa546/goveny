@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Category } from '@/types';
+import { CategoryIcon } from '@/components/ui/CategoryIcon';
 
 interface NavbarCategoriesProps {
   categories: Category[];
@@ -104,8 +105,9 @@ export default function NavbarCategories({
                 key={cat.id}
                 href={`/categorias/${cat.slug}`}
                 onClick={closeAll}
-                className="relative px-2.5 md:px-3 py-2 text-xs md:text-sm font-medium tracking-normal transition-colors text-neutral-700 hover:text-accent group flex items-center h-full shrink-0 whitespace-nowrap"
+                className="relative px-2.5 md:px-3 py-2 text-xs md:text-sm font-medium tracking-normal transition-colors text-neutral-700 hover:text-accent group flex items-center gap-1.5 h-full shrink-0 whitespace-nowrap"
               >
+                <CategoryIcon imageUrl={cat.imageUrl} className="h-3.5 w-3.5 shrink-0" />
                 <span>{cat.name}</span>
                 <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-accent transition-all duration-200 group-hover:w-full" />
               </Link>
@@ -132,6 +134,7 @@ export default function NavbarCategories({
                   isOpen ? 'text-accent font-semibold' : 'text-neutral-700 hover:text-accent'
                 }`}
               >
+                <CategoryIcon imageUrl={cat.imageUrl} className="h-3.5 w-3.5 shrink-0" />
                 <span>{cat.name}</span>
                 <ChevronDown className={`w-3.5 h-3.5 text-neutral-400 transition-transform duration-200 ${
                   isOpen ? 'rotate-180 text-accent' : 'md:group-hover:rotate-180 md:group-hover:text-accent'

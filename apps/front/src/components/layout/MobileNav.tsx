@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Menu, X, Search, ChevronRight } from 'lucide-react';
 import { Category } from '@/types';
+import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import SearchBar from '../features/SearchBar';
 
 interface MobileNavProps {
@@ -161,9 +162,10 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
                       <Link
                         href={`/categorias/${cat.slug}`}
                         onClick={() => setIsOpen(false)}
-                        className="flex-1 font-medium hover:text-accent"
+                        className="flex flex-1 items-center gap-2 font-medium hover:text-accent"
                       >
-                        {cat.name}
+                        <CategoryIcon imageUrl={cat.imageUrl} className="h-4 w-4 shrink-0 text-neutral-500" />
+                        <span>{cat.name}</span>
                       </Link>
                       {hasSubs && (
                         <button
@@ -193,8 +195,9 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
                               <Link
                                 href={`/categorias/${sub.slug}`}
                                 onClick={() => setIsOpen(false)}
-                                className="flex items-center px-2.5 py-2 text-sm text-neutral-600 hover:text-accent rounded-md hover:bg-neutral-50 transition-colors"
+                                className="flex items-center gap-2 px-2.5 py-2 text-sm text-neutral-600 hover:text-accent rounded-md hover:bg-neutral-50 transition-colors"
                               >
+                                <CategoryIcon imageUrl={sub.imageUrl} className="h-3.5 w-3.5 shrink-0 text-neutral-400" />
                                 <span>{sub.name}</span>
                               </Link>
                               {hasSubChildren && (
