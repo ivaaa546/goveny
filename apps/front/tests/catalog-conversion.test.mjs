@@ -131,3 +131,26 @@ test('ProductCard: shows percentage discount badge, stock status, and QuickAddBu
   assert.match(quickAdd, /trackMetaEvent\('AddToCart'/);
   assert.match(quickAdd, /Ver opciones/);
 });
+
+test('home showcase: caps to 12 curated products prioritized by stock, featured, and discount', async () => {
+  const { selectHomeShowcase } = await import('../src/lib/catalog.ts');
+  const homePage = read('src/app/(store)/page.tsx');
+
+  const items = Array.from({ length: 16 }, (_, i) => ({
+    id: `item-${i + 1}`,
+    price: '100.00',
+    previousPrice: i === 5 ? '200.00' : i === 8 ? '125.00' : undefined,
+    stock: i === 0 ? 0 : 5,
+    featured: i === 12,
+  }));
+
+  const curated = selectHomeShowcase(items, 12);
+  assert.equal(curated.length, 12);
+  assert.equal(curated[0].id, 'item-13'); // featured & in stock
+  assert.equal(curated[1].id, 'item-6');  // 50% discount
+  assert.equal(curated[2].id, 'item-9');  // 20% discount
+  assert.equal(curated.some((p) => p.id === 'item-1'), false); // out of stock pushed out of top 12
+
+  assert.match(homePage, /selectHomeShowcase\(products, 12\)/);
+  assert.match(homePage, /Destacados y ofertas/);
+});

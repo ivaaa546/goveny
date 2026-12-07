@@ -125,3 +125,26 @@ export function filterAndSortCatalog<T extends CatalogProductLike>(
     return 0;
   });
 }
+
+export function selectHomeShowcase<T extends CatalogProductLike>(
+  products: T[],
+  limit = 12
+): T[] {
+  return [...products]
+    .sort((a, b) => {
+      const aStock = hasAvailableStock(a) ? 1 : 0;
+      const bStock = hasAvailableStock(b) ? 1 : 0;
+      if (aStock !== bStock) return bStock - aStock;
+
+      const aFeatured = a.featured ? 1 : 0;
+      const bFeatured = b.featured ? 1 : 0;
+      if (aFeatured !== bFeatured) return bFeatured - aFeatured;
+
+      const aDisc = getDiscountPercent(a.price, a.previousPrice) ?? 0;
+      const bDisc = getDiscountPercent(b.price, b.previousPrice) ?? 0;
+      if (aDisc !== bDisc) return bDisc - aDisc;
+
+      return 0;
+    })
+    .slice(0, limit);
+}

@@ -50,7 +50,7 @@ test('category icons UI: Admin picker saves imageUrl and Storefront renders Cate
   assert.match(adminCategories, /imageUrl:/);
   assert.match(adminCategories, /<CategoryIcon/);
 
-  assert.match(homePage, /<CategoryIcon/);
+  assert.doesNotMatch(homePage, /<CategoryIcon/);
   assert.match(catalogBrowser, /<CategoryIcon/);
   assert.match(navbarCats, /<CategoryIcon/);
   assert.match(mobileNav, /<CategoryIcon/);
