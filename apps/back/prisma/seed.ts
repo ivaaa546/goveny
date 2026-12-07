@@ -57,6 +57,26 @@ async function main() {
     console.log('✅ Categoría inicial creada')
   }
 
+  // Categorías de demostración (idempotente: se identifican por slug)
+  const categoriasDemo = [
+    { name: 'Ropa y Calzado', slug: 'ropa-y-calzado', description: 'Prendas y calzado de alta calidad' },
+    { name: 'Tecnología', slug: 'tecnologia', description: 'Dispositivos y accesorios tecnológicos' },
+    { name: 'Hogar', slug: 'hogar', description: 'Artículos para el hogar y la cocina' },
+    { name: 'Belleza', slug: 'belleza', description: 'Cuidado personal y cosméticos' },
+    { name: 'Deportes', slug: 'deportes', description: 'Equipo y ropa deportiva' },
+    { name: 'Juguetes', slug: 'juguetes', description: 'Juegos y juguetes para todas las edades' },
+    { name: 'Accesorios', slug: 'accesorios', description: 'Relojes, bolsos y complementos' },
+    { name: 'Mascotas', slug: 'mascotas', description: 'Alimento y accesorios para mascotas' },
+  ]
+  for (const categoria of categoriasDemo) {
+    await prisma.category.upsert({
+      where: { slug: categoria.slug },
+      update: {},
+      create: { ...categoria, status: 'ACTIVE' },
+    })
+  }
+  console.log(`✅ Categorías de demostración aseguradas (${categoriasDemo.length})`)
+
   // Producto simple de ejemplo
   const simpleProduct = await prisma.product.findUnique({ where: { sku: 'PROD-SIMPLE-001' } })
   if (!simpleProduct) {

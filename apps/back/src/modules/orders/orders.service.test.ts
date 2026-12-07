@@ -3,17 +3,22 @@ import assert from 'node:assert/strict'
 import { EntityStatus } from '@prisma/client'
 import { resetAndSeedIsolatedDb, testPrisma } from '../../../scripts/setup-test-db'
 import { AppError } from '../../lib/errors'
-import type { createOrder as createOrderType, advanceStatus as advanceStatusType } from './orders.service'
+import type {
+  createOrder as createOrderType,
+  advanceStatus as advanceStatusType,
+  usarInventario as usarInventarioType,
+} from './orders.service'
 import { OrderStatus } from '../../types/domain'
 
 let createOrder: typeof createOrderType
 let advanceStatus: typeof advanceStatusType
+let usarInventario: typeof usarInventarioType
 
 describe('T-014, T-015, T-016: Servicio de Pedidos con Aislamiento y Concurrencia', () => {
   before(async () => {
     // Configura y siembra el esquema test_isolated antes de cargar servicios con Prisma singleton.
     await resetAndSeedIsolatedDb()
-    ;({ createOrder, advanceStatus } = await import('./orders.service'))
+    ;({ createOrder, advanceStatus, usarInventario } = await import('./orders.service'))
   })
 
   it('T-014: Rechaza compra si un producto no existe y no modifica inventario', async () => {
@@ -155,5 +160,37 @@ describe('T-014, T-015, T-016: Servicio de Pedidos con Aislamiento y Concurrenci
     const prod2Final = await testPrisma.product.findUniqueOrThrow({ where: { id: 'test-prod-2' } })
     assert.equal(prod2Final.reservedStock, 1)
     assert.equal(prod2Final.stock - prod2Final.reservedStock, 0)
+  })
+
+  it('Puerto de inventario: el pedido reserva por el puerto y, si este falla, no queda ningún pedido', async () => {
+    const llamadas: string[] = []
+    const restaurar = usarInventario({
+      reservar: async (_tx, _orderId, _orderNumber, items) => {
+        llamadas.push(`reservar:${items.map((i) => `${i.productId}x${i.quantity}`).join(',')}`)
+        throw AppError.stockConflict('Inventario simulado sin existencias')
+      },
+      despachar: async () => {},
+      liberar: async () => {},
+      reponer: async () => {},
+    })
+    const pedidosAntes = await testPrisma.order.count()
+
+    try {
+      await assert.rejects(
+        () =>
+          createOrder({
+            customer: { fullName: 'Puerto', phone: '123' },
+            address: { department: 'Guatemala', municipality: 'Guatemala', exactAddress: 'Zona 1' },
+            paymentMethod: 'CASH_ON_DELIVERY',
+            items: [{ productId: 'test-prod-1', quantity: 1 }],
+          }),
+        (err: unknown) => err instanceof AppError && err.code === 'STOCK_CONFLICT'
+      )
+    } finally {
+      restaurar()
+    }
+
+    assert.deepEqual(llamadas, ['reservar:test-prod-1x1'])
+    assert.equal(await testPrisma.order.count(), pedidosAntes, 'La transacción debe revertir el pedido')
   })
 })

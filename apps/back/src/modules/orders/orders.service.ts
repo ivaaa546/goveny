@@ -11,12 +11,20 @@ import {
 } from '../../types/domain.rules'
 import { AuthoritativeOrderResponse, AuthoritativeOrderItem } from '../../types/orders.contract'
 import { ValidatedOrderData } from './orders.validation'
-import {
-  reserveOrderInventory,
-  shipOrderInventory,
-  releaseOrderInventory,
-  restoreOrderInventory,
-} from '../inventory/inventory.reservations'
+import type { InventoryPort } from './orders.ports'
+import { inventoryPort } from '../inventory/inventory.port'
+
+// Punto de composición: el servicio solo conoce el puerto, no las funciones de inventario.
+let inventario: InventoryPort = inventoryPort
+
+/** Sustituye el inventario (para pruebas). Devuelve una función que restaura el anterior. */
+export function usarInventario(puerto: InventoryPort): () => void {
+  const anterior = inventario
+  inventario = puerto
+  return () => {
+    inventario = anterior
+  }
+}
 
 /**
  * Genera el siguiente número de pedido único y creciente desde la secuencia de PostgreSQL (T-011, T-016, DT-003).
@@ -186,7 +194,7 @@ export async function createOrder(data: ValidatedOrderData): Promise<Authoritati
       })
 
     // 6. T-003, DT-004, DT-005: Reserva atómica de inventario dentro de la transacción
-    await reserveOrderInventory(
+    await inventario.reservar(
       tx,
       createdOrder.id,
       orderNumber,
@@ -266,7 +274,7 @@ export async function cancelOrder(id: string, reason: string, actor: string = 'A
       )
     }
 
-    await releaseOrderInventory(tx, id, cleanReason, cleanActor)
+    await inventario.liberar(tx, id, cleanReason, cleanActor)
 
     return repository.findWithReturnsOrThrow(tx, id)
   })
@@ -304,7 +312,7 @@ export async function returnOrder(
       )
     }
 
-    await restoreOrderInventory(tx, id, cleanReason, cleanActor, returnItems)
+    await inventario.reponer(tx, id, cleanReason, cleanActor, returnItems)
 
     return repository.findWithReturnsOrThrow(tx, id)
   })
@@ -353,7 +361,7 @@ export async function advanceStatus(
     }
 
     if (newStatus === OrderStatus.ENVIADO) {
-      await shipOrderInventory(tx, id)
+      await inventario.despachar(tx, id)
     }
 
     return repository.update(tx, id, { status: newStatus })

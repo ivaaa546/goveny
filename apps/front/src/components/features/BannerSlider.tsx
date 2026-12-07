@@ -2,75 +2,203 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-
-interface BannerItem {
-  imageUrl: string;
-  text?: string | null;
-  linkUrl?: string | null;
-}
+import { BannerItem, getSecondaryBanners } from '@/lib/banner';
 
 export default function BannerSlider({ banners }: { banners: BannerItem[] }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
+
   const hasMultiple = banners.length > 1;
+
   const changeSlide = (direction: number) => {
-    setCurrentIndex(current => (current + direction + banners.length) % banners.length);
+    setCurrentIndex((current) => (current + direction + banners.length) % banners.length);
   };
 
   useEffect(() => {
-    if (!hasMultiple) return;
+    if (!hasMultiple || isPaused) return;
     const interval = window.setInterval(() => {
-      setCurrentIndex(current => (current + 1) % banners.length);
+      setCurrentIndex((current) => (current + 1) % banners.length);
     }, 5000);
     return () => window.clearInterval(interval);
-  }, [banners.length, hasMultiple]);
+  }, [banners.length, hasMultiple, isPaused]);
 
   if (!banners.length) return null;
 
   const index = currentIndex % banners.length;
   const banner = banners[index];
-  const previews = banners.map((item, itemIndex) => ({ ...item, itemIndex }))
-    .filter(item => item.itemIndex !== index).slice(0, 2);
-  const campaignLabel = banner.text || `Campaña ${index + 1}`;
-  const campaignContent = <img src={banner.imageUrl} alt={campaignLabel} className="block h-full w-full object-cover" fetchPriority={index === 0 ? 'high' : 'auto'} />;
+  const campaignLabel = banner.text?.trim() || `Campaña ${index + 1}`;
+  const secondaryBanners = getSecondaryBanners(banners, index);
 
-  return <section aria-label="Campañas y categorías destacadas" className="space-y-3 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)] lg:items-stretch lg:gap-3 lg:space-y-0">
-    <div className="relative overflow-hidden rounded-2xl bg-white lg:h-full"
-      onTouchStart={e => {
-        if (!hasMultiple) return;
-        setTouchStartX(e.touches[0].clientX);
-      }}
-      onTouchEnd={e => {
-        if (!hasMultiple || touchStartX === null) return;
-        const diff = touchStartX - e.changedTouches[0].clientX;
-        if (Math.abs(diff) > 40) {
-          changeSlide(diff > 0 ? 1 : -1);
-        }
-        setTouchStartX(null);
-      }}
-      onKeyDown={event => {
-        if (!hasMultiple) return;
-        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-          event.preventDefault();
-          changeSlide(event.key === 'ArrowLeft' ? -1 : 1);
-        }
-      }}>
-      <div role="group" aria-roledescription={hasMultiple ? 'diapositiva' : undefined} aria-label={`${index + 1} de ${banners.length}`} className="aspect-[8/3] sm:aspect-[3/1] lg:h-full bg-neutral-100">
-        {banner.linkUrl ? <Link href={banner.linkUrl} className="block h-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" aria-label={campaignLabel}>{campaignContent}</Link> : campaignContent}
+  const heroMedia = (
+    <Image
+      src={banner.imageUrl}
+      alt={campaignLabel}
+      fill
+      sizes="(max-width: 1320px) 100vw, 1320px"
+      priority={index === 0}
+      unoptimized
+      className="object-cover"
+    />
+  );
+
+  return (
+    <section
+      aria-label="Campañas destacadas"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocusCapture={() => setIsPaused(true)}
+      onBlurCapture={() => setIsPaused(false)}
+    >
+      {/* Main Full-Width Banner */}
+      <div
+        className="relative overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100"
+        onTouchStart={(e) => {
+          if (!hasMultiple) return;
+          setTouchStartX(e.touches[0].clientX);
+        }}
+        onTouchEnd={(e) => {
+          if (!hasMultiple || touchStartX === null) return;
+          const diff = touchStartX - e.changedTouches[0].clientX;
+          if (Math.abs(diff) > 40) {
+            changeSlide(diff > 0 ? 1 : -1);
+          }
+          setTouchStartX(null);
+        }}
+        onKeyDown={(event) => {
+          if (!hasMultiple) return;
+          if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            event.preventDefault();
+            changeSlide(event.key === 'ArrowLeft' ? -1 : 1);
+          }
+        }}
+      >
+        <div
+          role="group"
+          aria-roledescription={hasMultiple ? 'diapositiva' : undefined}
+          aria-label={`${index + 1} de ${banners.length}`}
+          className="relative aspect-[2/1] sm:aspect-[3.6/1] lg:aspect-[4/1] max-h-[300px] w-full bg-neutral-100"
+        >
+          {banner.linkUrl ? (
+            <Link
+              href={banner.linkUrl}
+              className="relative block h-full w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              aria-label={campaignLabel}
+            >
+              {heroMedia}
+            </Link>
+          ) : (
+            heroMedia
+          )}
+        </div>
+
+        {hasMultiple && (
+          <>
+            <button
+              type="button"
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                changeSlide(-1);
+              }}
+              aria-label="Campaña anterior"
+              className="absolute left-3 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-neutral-900 shadow-md transition-colors hover:bg-white sm:flex"
+            >
+              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                changeSlide(1);
+              }}
+              aria-label="Campaña siguiente"
+              className="absolute right-3 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-neutral-900 shadow-md transition-colors hover:bg-white sm:flex"
+            >
+              <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </>
+        )}
       </div>
-      {hasMultiple && <>
-        <button type="button" onClick={event => { event.preventDefault(); event.stopPropagation(); changeSlide(-1); }} aria-label="Campaña anterior" className="absolute left-3 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-neutral-900 shadow-md hover:bg-neutral-100 sm:flex"><ArrowLeft className="h-5 w-5" aria-hidden="true" /></button>
-        <button type="button" onClick={event => { event.preventDefault(); event.stopPropagation(); changeSlide(1); }} aria-label="Campaña siguiente" className="absolute right-3 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-neutral-900 shadow-md hover:bg-neutral-100 sm:flex"><ArrowRight className="h-5 w-5" aria-hidden="true" /></button>
-      </>}
-    </div>
-    {previews.length > 0 && <div className="hidden gap-3 sm:grid sm:grid-cols-2 lg:grid-cols-1">
-      {previews.map(item => {
-        const preview = <img src={item.imageUrl} alt={item.text || `Campaña ${item.itemIndex + 1}`} className="h-full w-full object-cover" loading="lazy" />;
-        const cardClass = 'relative block min-h-[110px] overflow-hidden rounded-xl bg-neutral-100 aspect-[3/1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
-        return item.linkUrl ? <Link key={item.itemIndex} href={item.linkUrl} className={cardClass} aria-label={item.text || `Campaña ${item.itemIndex + 1}`}>{preview}</Link> : <button key={item.itemIndex} type="button" onClick={() => setCurrentIndex(item.itemIndex)} className={cardClass} aria-label={`Ver ${item.text || `campaña ${item.itemIndex + 1}`}`}>{preview}</button>;
-      })}
-    </div>}
-    <span className="sr-only" aria-live="polite" aria-atomic="true">Campaña {index + 1} de {banners.length}: {campaignLabel}</span>
-  </section>;
+
+      {/* 3 Secondary Campaign Cards Side-by-Side Below */}
+      {secondaryBanners.length > 0 && (
+        <div
+          className={`mt-2.5 sm:mt-3 grid gap-2 sm:gap-3 ${
+            secondaryBanners.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
+          }`}
+        >
+          {secondaryBanners.map(({ item, index: itemIndex, isActive }) => {
+            const label = item.text?.trim() || `Campaña ${itemIndex + 1}`;
+            const cardInner = (
+              <Image
+                src={item.imageUrl}
+                alt={label}
+                fill
+                sizes="(max-width: 640px) 33vw, 430px"
+                unoptimized
+                className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transform-none"
+              />
+            );
+
+            const cardClass = `group relative block aspect-[2/1] sm:aspect-[3/1] max-h-[120px] w-full overflow-hidden rounded-xl border bg-neutral-100 text-left transition-all ${
+              isActive
+                ? 'border-primary ring-2 ring-primary/20'
+                : 'border-neutral-200 hover:border-neutral-400'
+            }`;
+
+            if (banners.length >= 4 && item.linkUrl) {
+              return (
+                <Link
+                  key={`${item.imageUrl}-${itemIndex}`}
+                  href={item.linkUrl}
+                  aria-label={label}
+                  className={cardClass}
+                >
+                  {cardInner}
+                </Link>
+              );
+            }
+
+            return (
+              <button
+                key={`${item.imageUrl}-${itemIndex}`}
+                type="button"
+                onClick={() => setCurrentIndex(itemIndex)}
+                aria-label={`Ver ${label}`}
+                aria-current={isActive ? 'true' : undefined}
+                className={cardClass}
+              >
+                {cardInner}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {hasMultiple && banners.length > 3 && (
+        <div className="mt-3 flex justify-center gap-2">
+          {banners.map((item, itemIndex) => (
+            <button
+              key={itemIndex}
+              type="button"
+              onClick={() => setCurrentIndex(itemIndex)}
+              aria-label={`Ir a ${item.text || `campaña ${itemIndex + 1}`}`}
+              aria-current={itemIndex === index}
+              className={`h-2 rounded-full transition-all ${
+                itemIndex === index ? 'w-6 bg-primary' : 'w-2 bg-neutral-300 hover:bg-neutral-500'
+              }`}
+            />
+          ))}
+        </div>
+      )}
+
+      <span className="sr-only" aria-live="polite" aria-atomic="true">
+        Campaña {index + 1} de {banners.length}: {campaignLabel}
+      </span>
+    </section>
+  );
 }

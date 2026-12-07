@@ -31,7 +31,7 @@ export default async function Navbar() {
     console.error('Error fetching data for navbar:', err);
   }
 
-  const hasSubNav = categories.length > 0 || (quickLinksActive && quickLinks && quickLinks.length > 0);
+  const hasSubNav = (quickLinksActive && quickLinks && quickLinks.length > 0);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-neutral-200 bg-white shadow-sm">
@@ -67,12 +67,12 @@ export default async function Navbar() {
         <SearchBar />
       </div>
 
-      {/* Sub-navbar: Categorías y Enlaces Rápidos (Solo Desktop - Blanco) */}
+      {/* Sub-navbar: Enlaces Rápidos (Solo Desktop - Blanco) */}
       {hasSubNav && (
         <div className="hidden md:block bg-white border-b border-neutral-200 relative z-40">
           <div className="store-shell h-12 flex items-center overflow-x-auto md:overflow-visible hide-scrollbar">
             <NavbarCategories
-              categories={categories}
+              categories={[]}
               quickLinks={quickLinks}
               quickLinksActive={quickLinksActive}
             />
