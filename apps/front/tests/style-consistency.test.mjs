@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -81,4 +81,70 @@ test('styles: design docs reflect Geist font and bounded semantic palette', () =
   assert.match(designMd, /emerald/i);
   assert.match(designMd, /amber/i);
   assert.doesNotMatch(designJson, /Inter,sans-serif|Inter headings/);
+});
+
+test('styles: GeistSans and GeistMono are wired in RootLayout and tailwind.config.ts', () => {
+  const layout = readFileSync(resolve(srcDir, 'app/layout.tsx'), 'utf8');
+  const tailwindConfig = readFileSync(resolve(root, 'tailwind.config.ts'), 'utf8');
+
+  assert.match(layout, /GeistMono/);
+  assert.match(layout, /GeistSans\.variable/);
+  assert.match(layout, /GeistMono\.variable/);
+  assert.match(tailwindConfig, /--font-geist-sans/);
+  assert.match(tailwindConfig, /--font-geist-mono/);
+});
+
+test('styles: unified typography scale forbids font-extrabold and font-black', () => {
+  const hits = findMatches(/\b(?:font-extrabold|font-black)\b/);
+  assert.deepEqual(hits, [], `Found inconsistent heavy font weights:\n${hits.join('\n')}`);
+});
+
+test('styles: shared Button and Select primitives are adopted across cart, drawer, PDP, checkout, and admin product forms', () => {
+  const selectPrimitive = readFileSync(resolve(srcDir, 'components/ui/Select.tsx'), 'utf8');
+  const cartPage = readFileSync(resolve(srcDir, 'app/(store)/carrito/page.tsx'), 'utf8');
+  const cartDrawer = readFileSync(resolve(srcDir, 'components/layout/CartDrawer.tsx'), 'utf8');
+  const addToCart = readFileSync(resolve(srcDir, 'components/features/AddToCartButton.tsx'), 'utf8');
+  const shareBtn = readFileSync(resolve(srcDir, 'components/features/ShareProductButton.tsx'), 'utf8');
+  const checkoutPage = readFileSync(resolve(srcDir, 'app/(store)/checkout/page.tsx'), 'utf8');
+  const newProductPage = readFileSync(resolve(srcDir, 'app/admin/productos/nuevo/page.tsx'), 'utf8');
+  const editProductPage = readFileSync(resolve(srcDir, 'app/admin/productos/editar/[id]/page.tsx'), 'utf8');
+
+  assert.match(selectPrimitive, /export const Select/);
+  assert.match(cartPage, /<Button[^>]*>Finalizar compra<\/Button>/);
+  assert.match(cartDrawer, /import \{ Button \} from ['"]@\/components\/ui\/Button['"]/);
+  assert.doesNotMatch(addToCart, /rounded-xl shadow-md/);
+  assert.match(shareBtn, /import \{ Button \} from ['"]@\/components\/ui\/Button['"]/);
+  assert.match(checkoutPage, /<Select[\s\S]*name="department"/);
+  assert.match(newProductPage, /<Select/);
+  assert.match(editProductPage, /<Select/);
+});
+
+test('hygiene: dead styling artifacts are removed and admin dashboard aliases Lucide Image icon', () => {
+  assert.equal(existsSync(resolve(srcDir, 'components/layout/CategoryMenu.tsx')), false);
+  assert.equal(existsSync(resolve(srcDir, 'app/fonts/GeistVF.woff')), false);
+  assert.equal(existsSync(resolve(srcDir, 'app/fonts/GeistMonoVF.woff')), false);
+
+  const badgeCard = readFileSync(resolve(srcDir, 'components/ui/BadgeCard.tsx'), 'utf8');
+  assert.doesNotMatch(badgeCard, /export const Card\b/);
+
+  const adminDash = readFileSync(resolve(srcDir, 'app/admin/page.tsx'), 'utf8');
+  assert.match(adminDash, /Image as ImageIcon/);
+  assert.doesNotMatch(adminDash, /<Image\s+className=/);
+});
+
+test('hygiene: core storefront media components use next/image instead of raw img tags', () => {
+  const storefrontMediaFiles = [
+    'components/layout/Navbar.tsx',
+    'components/layout/MobileNav.tsx',
+    'components/features/ProductCard.tsx',
+    'components/features/SearchBar.tsx',
+    'components/layout/CartDrawer.tsx',
+    'app/(store)/carrito/page.tsx',
+  ];
+
+  for (const rel of storefrontMediaFiles) {
+    const src = readFileSync(resolve(srcDir, rel), 'utf8');
+    assert.match(src, /from ['"]next\/image['"]/, `${rel} should import next/image`);
+    assert.doesNotMatch(src, /<img\b/, `${rel} should not render raw <img> tags`);
+  }
 });

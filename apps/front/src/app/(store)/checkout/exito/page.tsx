@@ -93,7 +93,7 @@ function ExitoContent() {
         {/* Número de pedido autoritativo */}
         <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-6 mb-8 inline-block text-left w-full">
           <p className="text-xs text-neutral-500 uppercase font-semibold tracking-wider mb-1">Número de orden</p>
-          <p className="text-3xl font-extrabold text-primary">{confirmedOrder.orderNumber}</p>
+          <p className="text-3xl font-bold font-mono tracking-tight text-primary">{confirmedOrder.orderNumber}</p>
         </div>
 
         <section aria-labelledby="delivery-estimate" className="mb-8 rounded-xl bg-primary px-5 py-5 text-left text-white sm:px-6">

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useCartStore } from '@/store/useCartStore';
 import { Button } from '@/components/ui/Button';
 import { Trash2 } from 'lucide-react';
@@ -48,7 +49,7 @@ export default function CarritoPage() {
     <div className="store-shell py-8 md:py-12">
       <div className="max-w-5xl mx-auto">
       <div className="flex items-baseline gap-2 pb-3 mb-8 border-b border-neutral-900">
-        <h1 className="text-2xl md:text-3xl font-extrabold text-black">Carrito</h1>
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-primary">Carrito</h1>
         <span className="text-lg text-neutral-700 font-normal">
           ({items.reduce((acc, i) => acc + i.quantity, 0)} {items.reduce((acc, i) => acc + i.quantity, 0) === 1 ? 'ítem' : 'ítems'})
         </span>
@@ -62,11 +63,14 @@ export default function CarritoPage() {
             return (
             <div key={itemKey} className="pt-4 first:pt-0 flex gap-4 items-start">
               {/* Imagen del Producto */}
-              <div className="w-20 h-24 sm:w-24 sm:h-28 bg-white border border-neutral-200 rounded-md p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
-                <img
+              <div className="relative w-20 h-24 sm:w-24 sm:h-28 bg-white border border-neutral-200 rounded-md p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
+                <Image
                   src={item.imageUrl}
                   alt={item.name}
-                  className="max-h-full max-w-full object-contain"
+                  fill
+                  sizes="96px"
+                  unoptimized
+                  className="object-contain p-1.5"
                 />
               </div>
 
@@ -143,8 +147,8 @@ export default function CarritoPage() {
         <div className="w-full lg:w-96 flex-shrink-0">
           <div className="bg-white border border-neutral-200 rounded-xl p-6 lg:sticky lg:top-40 shadow-sm">
             <div className="flex justify-between items-baseline mb-4 pb-3 border-b border-neutral-900">
-              <span className="text-lg font-bold text-black">Subtotal</span>
-              <span className="text-2xl font-black text-black">Q {getTotal().toFixed(2)}</span>
+              <span className="text-lg font-bold text-primary">Subtotal</span>
+              <span className="text-2xl font-bold tabular-nums text-primary">Q {getTotal().toFixed(2)}</span>
             </div>
 
             <p className="text-xs text-neutral-500 mb-6 italic">
@@ -153,20 +157,10 @@ export default function CarritoPage() {
 
             <div className="space-y-3 mb-4">
               <Link href="/checkout" className="block">
-                <button
-                  type="button"
-                  className="w-full bg-primary hover:bg-neutral-800 text-white rounded-lg py-3.5 font-bold text-sm sm:text-base text-center transition-colors shadow-sm cursor-pointer"
-                >
-                  Finalizar compra
-                </button>
+                <Button type="button" variant="primary" size="lg" fullWidth>Finalizar compra</Button>
               </Link>
               <Link href="/productos" className="block">
-                <button
-                  type="button"
-                  className="w-full bg-white hover:bg-neutral-50 text-primary border border-neutral-300 rounded-lg py-3.5 font-bold text-sm sm:text-base text-center transition-colors shadow-sm cursor-pointer"
-                >
-                  Seguir comprando
-                </button>
+                <Button type="button" variant="outline" size="lg" fullWidth>Seguir comprando</Button>
               </Link>
             </div>
 

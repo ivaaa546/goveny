@@ -146,17 +146,17 @@ export const AddToCartButton = ({
       {/* Botones de Compra: Lado a lado en móvil y escritorio para no empujar la vista */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
         {/* Botón 1: Comprar Ahora */}
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="lg"
-                  fullWidth
-                  disabled={isSelectionMissing || effectiveStock <= 0}
-                  onClick={handleBuyNow}
-                  className="bg-primary hover:bg-black text-white font-bold py-3 sm:py-3.5 rounded-xl shadow-md hover:shadow-lg transition-all active:scale-[0.99] flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm md:text-base px-2 disabled:opacity-50"
-                >
-                  <span className="truncate">Comprar ahora</span>
-                </Button>
+        <Button
+          type="button"
+          variant="primary"
+          size="lg"
+          fullWidth
+          disabled={isSelectionMissing || effectiveStock <= 0}
+          onClick={handleBuyNow}
+          className="text-sm md:text-base"
+        >
+          <span className="truncate">Comprar ahora</span>
+        </Button>
 
         {/* Botón 2: Agregar al carrito */}
         <Button
@@ -166,13 +166,13 @@ export const AddToCartButton = ({
           fullWidth
           disabled={isSelectionMissing || effectiveStock <= 0}
           onClick={handleAdd}
-          className={`border-neutral-300 hover:bg-neutral-50 text-neutral-800 font-semibold py-3 sm:py-3.5 rounded-xl transition-all flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm md:text-base px-2 disabled:opacity-50 ${
-            added ? 'bg-neutral-50 border-neutral-500 text-neutral-700' : ''
+          className={`text-sm md:text-base ${
+            added ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-50' : ''
           }`}
         >
           {added ? (
             <>
-              <Check className="w-4 h-4 sm:w-5 sm:h-5 text-neutral-600 motion-panel flex-shrink-0" />
+              <Check className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-700 motion-panel flex-shrink-0" />
               <span className="truncate">¡Agregado!</span>
             </>
           ) : (

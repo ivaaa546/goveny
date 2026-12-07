@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { fetcher } from '@/services/api';
 import { Category } from '@/types';
 import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
 import { Plus, Trash2, Image as ImageIcon } from 'lucide-react';
@@ -320,22 +321,19 @@ export default function NuevoProducto() {
             )}
           </div>
 
-          <div className="flex flex-col space-y-1">
-            <label className="text-sm font-medium text-neutral-700">Categoría o Subcategoría</label>
-            <select
-              required
-              className="h-12 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm bg-white"
-              value={form.categoryId}
-              onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-            >
-              <option value="">Selecciona una categoría</option>
-              {sortedCategories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {getCategoryPath(c, categories)}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            label="Categoría o Subcategoría"
+            required
+            value={form.categoryId}
+            onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
+          >
+            <option value="">Selecciona una categoría</option>
+            {sortedCategories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {getCategoryPath(c, categories)}
+              </option>
+            ))}
+          </Select>
         </div>
 
         {/* Imágenes generales del producto */}

@@ -2,8 +2,10 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useCartStore } from '@/store/useCartStore';
+import { Button } from '@/components/ui/Button';
 import { X, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 
 export default function CartDrawer() {
@@ -100,7 +102,7 @@ export default function CartDrawer() {
         <div className="px-5 pt-5 pb-3">
           <div className="flex items-center justify-between pb-3 border-b border-neutral-900">
             <div className="flex items-baseline gap-2">
-              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-black">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-primary">
                 Carrito
               </h2>
               <span className="text-base sm:text-lg font-normal text-neutral-800">
@@ -127,14 +129,15 @@ export default function CartDrawer() {
               </div>
               <p className="text-lg font-bold text-neutral-900 mb-1">Tu carrito está vacío</p>
               <p className="text-sm text-neutral-500 mb-6">Agrega tus productos favoritos para empezar.</p>
-              <button
+              <Button
                 type="button"
+                variant="primary"
+                size="md"
                 onClick={() => { closeCart(); router.push('/productos'); }}
-                className="px-6 py-2.5 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-neutral-800 transition-colors inline-flex items-center gap-2"
               >
                 <span>Explorar catálogo</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
           ) : (
             <div className="space-y-4 py-2">
@@ -143,11 +146,14 @@ export default function CartDrawer() {
                 return (
                 <div key={itemKey} className="flex gap-3.5 items-start py-2 group">
                   {/* Imagen del Producto en marco nítido */}
-                  <div className="w-20 h-24 sm:w-24 sm:h-28 bg-white border border-neutral-200 rounded-md p-1 flex items-center justify-center shrink-0 overflow-hidden">
-                    <img
+                  <div className="relative w-20 h-24 sm:w-24 sm:h-28 bg-white border border-neutral-200 rounded-md p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                    <Image
                       src={item.imageUrl}
                       alt={item.name}
-                      className="max-h-full max-w-full object-contain"
+                      fill
+                      sizes="96px"
+                      unoptimized
+                      className="object-contain p-1"
                     />
                   </div>
 
@@ -238,23 +244,25 @@ export default function CartDrawer() {
 
             {/* Botones de Acción */}
             <div className="space-y-2.5 mb-3">
-              {/* Botón 1: Finalizar compra */}
-              <button
+              <Button
                 type="button"
+                variant="primary"
+                size="lg"
+                fullWidth
                 onClick={handleCheckout}
-                className="w-full bg-primary hover:bg-neutral-800 text-white rounded-lg py-3.5 font-bold text-sm sm:text-base text-center transition-colors shadow-sm active:scale-[0.99] flex items-center justify-center cursor-pointer"
               >
                 Finalizar compra
-              </button>
+              </Button>
 
-              {/* Botón 2: Ver carrito */}
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="lg"
+                fullWidth
                 onClick={handleGoToCart}
-                className="w-full bg-white hover:bg-neutral-50 text-primary border border-neutral-300 rounded-lg py-3.5 font-bold text-sm sm:text-base text-center transition-colors shadow-sm active:scale-[0.99] flex items-center justify-center cursor-pointer"
               >
                 Ver carrito
-              </button>
+              </Button>
             </div>
           </div>
         )}

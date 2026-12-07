@@ -57,12 +57,12 @@ export function ProductClientView({ product }: { product: Product }) {
         {/* Detalles de Producto */}
         <div className="md:col-span-6 lg:col-span-6 p-4 sm:p-6 md:p-10 flex flex-col justify-between">
           <div>
-            <h1 className="text-xl sm:text-2xl md:text-4xl font-extrabold text-primary mb-2 md:mb-4 leading-tight tracking-tight">
+            <h1 className="text-xl sm:text-2xl md:text-4xl font-bold text-primary mb-2 md:mb-4 leading-tight tracking-tight">
               {product.name}
             </h1>
 
             <div className="flex items-baseline gap-2.5 sm:gap-3 mb-3 md:mb-5">
-              <span className="text-2xl sm:text-3xl md:text-4xl font-black text-primary">
+              <span className="text-2xl sm:text-3xl md:text-4xl font-bold tabular-nums text-primary">
                 Q {price.toFixed(2)}
               </span>
               {isDiscounted && (

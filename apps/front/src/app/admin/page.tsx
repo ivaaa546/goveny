@@ -1,11 +1,11 @@
 import Link from 'next/link';
-import { ArrowUpRight, FolderTree, Image, Package, ShoppingBag } from 'lucide-react';
+import { ArrowUpRight, FolderTree, Image as ImageIcon, Package, ShoppingBag } from 'lucide-react';
 
 const sections = [
   { title: 'Pedidos', description: 'Consulta los pedidos entrantes y acompaña cada entrega.', href: '/admin/pedidos', action: 'Gestionar pedidos', icon: ShoppingBag, featured: true },
   { title: 'Productos', description: 'Edita tu catálogo, sus imágenes, precios e inventario.', href: '/admin/productos', action: 'Gestionar productos', icon: Package },
   { title: 'Categorías', description: 'Organiza los productos para que sea fácil encontrarlos.', href: '/admin/categorias', action: 'Organizar categorías', icon: FolderTree },
-  { title: 'Configuración', description: 'Actualiza el nombre, los banners y el costo de envío.', href: '/admin/configuracion', action: 'Configurar tienda', icon: Image },
+  { title: 'Configuración', description: 'Actualiza el nombre, los banners y el costo de envío.', href: '/admin/configuracion', action: 'Configurar tienda', icon: ImageIcon },
 ];
 
 export default function AdminDashboard() {
@@ -16,7 +16,7 @@ export default function AdminDashboard() {
         <p className="mt-3 max-w-xl leading-relaxed text-neutral-500">Un punto de partida para revisar pedidos, mantener el catálogo y actualizar la experiencia de compra.</p>
       </div>
       <Link href="/admin/configuracion/portada" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-        <Image className="h-4 w-4" aria-hidden="true" /> Ajustar portada
+        <ImageIcon className="h-4 w-4" aria-hidden="true" /> Ajustar portada
       </Link>
     </header>
 

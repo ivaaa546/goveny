@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Menu, X, Search, ChevronRight } from 'lucide-react';
 import { Category } from '@/types';
 import SearchBar from '../features/SearchBar';
@@ -100,7 +101,14 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
             className="flex items-center"
             aria-label={storeName}
           >
-            <img src="/logo.png?v=2" alt={storeName} className="h-8 sm:h-9 w-auto max-w-[160px] object-contain" />
+            <Image
+              src="/logo.png?v=2"
+              alt={storeName}
+              width={160}
+              height={36}
+              unoptimized
+              className="h-8 sm:h-9 w-auto max-w-[160px] object-contain"
+            />
           </Link>
           <button
             type="button"

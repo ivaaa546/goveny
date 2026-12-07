@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Share2, Check, Copy } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 
 interface ShareProductButtonProps {
   productName: string;
@@ -104,16 +105,18 @@ export default function ShareProductButton({
   // Versión para la página pública de detalle del producto
   return (
     <div className="flex items-center gap-2">
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
         onClick={handleNativeShare}
-        className="inline-flex items-center gap-2 px-3.5 py-2 text-xs md:text-sm font-medium rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-700 hover:text-primary transition-all shadow-sm hover:shadow active:scale-[0.98]"
+        className={copied ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-50' : ''}
         title="Compartir o copiar enlace del producto"
       >
         {copied ? (
           <>
-            <Check className="w-4 h-4 text-neutral-600 motion-panel" />
-            <span className="text-neutral-700 font-semibold">¡Enlace copiado!</span>
+            <Check className="w-4 h-4 text-emerald-700 motion-panel" />
+            <span>¡Enlace copiado!</span>
           </>
         ) : (
           <>
@@ -121,21 +124,23 @@ export default function ShareProductButton({
             <span>Compartir producto</span>
           </>
         )}
-      </button>
+      </Button>
 
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
         onClick={handleCopyLink}
         title="Copiar enlace directo al portapapeles"
-        className="p-2 text-neutral-500 hover:text-primary rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 transition-colors shadow-sm"
+        className="w-11 px-0"
         aria-label="Copiar enlace"
       >
         {copied ? (
-          <Check className="w-4 h-4 text-neutral-600" />
+          <Check className="w-4 h-4 text-emerald-700" />
         ) : (
-          <Copy className="w-4 h-4" />
+          <Copy className="w-4 h-4 text-neutral-600" />
         )}
-      </button>
+      </Button>
     </div>
   );
 }

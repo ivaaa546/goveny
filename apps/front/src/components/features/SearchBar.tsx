@@ -6,6 +6,7 @@ import { Search, X } from 'lucide-react';
 import { fetcher } from '@/services/api';
 import { Product } from '@/types';
 import Link from 'next/link';
+import Image from 'next/image';
 import { trackMetaEvent } from '@/lib/metaPixel';
 
 export default function SearchBar() {
@@ -130,10 +131,13 @@ export default function SearchBar() {
                     }}
                     className="flex items-center gap-3 p-3 hover:bg-neutral-50 border-b border-neutral-50 last:border-0 transition-colors"
                   >
-                    <img
+                    <Image
                       src={product.imageUrl}
                       alt={product.name}
-                      className="w-10 h-10 object-cover rounded-md border border-neutral-100"
+                      width={40}
+                      height={40}
+                      unoptimized
+                      className="w-10 h-10 object-cover rounded-md border border-neutral-100 shrink-0"
                     />
                     <div className="flex-1 min-w-0 text-left">
                       <p className="text-sm font-medium text-neutral-900 truncate">{product.name}</p>

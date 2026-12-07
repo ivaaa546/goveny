@@ -140,6 +140,7 @@ All neutral surfaces, borders, and typography use Tailwind's `neutral-*` scale e
 
 **Display Font:** Geist (sans-serif fallback), loaded with `geist/font/sans` in `src/app/layout.tsx`.
 **Body Font:** Geist (same fallback).
+**Mono Font:** Geist Mono, loaded with `geist/font/mono` (`--font-geist-mono`) for SKUs, order numbers, and inventory tables.
 
 ### Hierarchy
 - **Display:** bold hero heading, 36px at the base viewport, 48px from sm and 60px from lg, with compact 1.05 line height.
@@ -148,7 +149,7 @@ All neutral surfaces, borders, and typography use Tailwind's `neutral-*` scale e
 - **Body:** 16px body copy, with 14px for dense tables and supporting controls.
 - **Label:** 14px medium controls and field labels; 12px metadata and badges.
 
-Prices and administrative table cells use tabular numerals. Tight heading tracking is -0.025em; no separate display or mono face is active.
+Prices and administrative table cells use tabular numerals. Tight heading tracking is -0.025em; headline and price weights standardize on `font-bold` (700) without heavier display overrides.
 
 ## Layout
 
@@ -176,11 +177,11 @@ Product cards use 12px corners, while the hero and banner wrapper use 16px. Shar
 
 ### Cards / Containers
 
-`src/components/features/ProductCard.tsx` owns the 12px bordered product article, contained photograph, metadata, linked name and real prices. Hover darkens the border and scales the image. `src/components/ui/BadgeCard.tsx` exports a generic 8px Card and semantic rounded badges (`default`/`info` neutral, `success` emerald, `warning` amber, `danger` red).
+`src/components/features/ProductCard.tsx` owns the 12px bordered product article, contained photograph, metadata, linked name and real prices. Hover darkens the border and scales the image. `src/components/ui/BadgeCard.tsx` exports semantic rounded badges (`default`/`info` neutral, `success` emerald, `warning` amber, `danger` red).
 
 ### Inputs / Fields
 
-`src/components/ui/Input.tsx` connects visible labels and error descriptions to each field. It uses white, 48px height, 8px corners, a neutral border and a 2px focus ring. Errors use red borders/messages, `aria-invalid`, an associated error description and an alert. Disabled fields reduce opacity. `SearchBar.tsx` adds a neutral-filled search field, submit and clear controls, Escape dismissal and linked real suggestions.
+`src/components/ui/Input.tsx` and `src/components/ui/Select.tsx` connect visible labels and error descriptions to each field. Both use white surfaces, 48px height, 8px corners, a neutral border and a 2px focus ring. Errors use red borders/messages, `aria-invalid`, an associated error description and an alert. Disabled fields reduce opacity. `SearchBar.tsx` adds a neutral-filled search field, submit and clear controls, Escape dismissal and linked real suggestions.
 
 ### Navigation
 

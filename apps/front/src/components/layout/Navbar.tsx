@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import CartIcon from './CartIcon';
 import SearchBar from '../features/SearchBar';
 import { fetcher } from '@/services/api';
@@ -38,9 +39,13 @@ export default async function Navbar() {
       <div className="store-shell h-20 flex items-center justify-between gap-4 md:gap-8">
         {/* Logo */}
         <Link href="/" className="flex items-center flex-shrink-0" aria-label={storeName}>
-          <img
+          <Image
             src={`${logoUrl || '/logo.png'}?v=2`}
             alt={storeName}
+            width={240}
+            height={48}
+            priority
+            unoptimized
             className="h-9 sm:h-10 md:h-12 w-auto max-w-[200px] md:max-w-[240px] object-contain object-left"
           />
         </Link>

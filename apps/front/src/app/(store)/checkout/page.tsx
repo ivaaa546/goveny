@@ -4,6 +4,7 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCartStore } from '@/store/useCartStore';
 import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import { fetcher, ApiError } from '@/services/api';
 import { trackMetaEvent } from '@/lib/metaPixel';
@@ -376,27 +377,22 @@ export default function CheckoutPage() {
 
           <h2 className="text-xl font-bold mb-6 text-primary border-b pb-2">Dirección de entrega</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="w-full flex flex-col space-y-1">
-              <label htmlFor="checkout-department" className="text-sm font-medium text-neutral-700">
-                Departamento *
-              </label>
-              <select
-                id="checkout-department"
-                name="department"
-                required
-                value={formData.department}
-                onChange={handleChange}
-                autoComplete="address-level1"
-                className="flex h-12 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
-              >
-                <option value="">Selecciona un departamento...</option>
-                {DEPARTAMENTOS_GUATEMALA.map((dep) => (
-                  <option key={dep} value={dep}>
-                    {dep}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Select
+              id="checkout-department"
+              label="Departamento *"
+              name="department"
+              required
+              value={formData.department}
+              onChange={handleChange}
+              autoComplete="address-level1"
+            >
+              <option value="">Selecciona un departamento...</option>
+              {DEPARTAMENTOS_GUATEMALA.map((dep) => (
+                <option key={dep} value={dep}>
+                  {dep}
+                </option>
+              ))}
+            </Select>
             <Input
               label="Municipio *"
               name="municipality"

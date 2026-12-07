@@ -18,11 +18,3 @@ export const Badge: React.FC<{ children: React.ReactNode; variant?: 'success' | 
     </span>
   );
 };
-
-export const Card: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => {
-  return (
-    <div className={`rounded-lg border border-neutral-200 bg-white text-neutral-950 shadow-sm ${className}`}>
-      {children}
-    </div>
-  );
-};
