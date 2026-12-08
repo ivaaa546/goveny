@@ -1,7 +1,7 @@
 import { db, runInTransaction, type Db } from '../../lib/database'
 import * as repository from './orders.repository'
 import { AppError } from '../../lib/errors'
-import { OrderStatus, ShippingType, PaymentMethod, EntityStatus } from '../../types/domain'
+import { OrderStatus, ShippingType, PaymentMethod } from '../../types/domain'
 import {
   canTransitionTo,
   calculateOrderTotals,
@@ -9,9 +9,11 @@ import {
   canCancelOrder,
   canReturnOrder,
 } from '../../types/domain.rules'
-import { AuthoritativeOrderResponse, AuthoritativeOrderItem } from '../../types/orders.contract'
+import { AuthoritativeOrderResponse } from '../../types/orders.contract'
 import { ValidatedOrderData } from './orders.validation'
-import type { InventoryPort } from './orders.ports'
+import type { InventoryPort, ItemDevuelto } from './orders.ports'
+import { prepararLineas } from './orders.lines'
+import { aRespuestaAutoritativa } from './orders.response'
 import { inventoryPort } from '../inventory/inventory.port'
 
 // Punto de composición: el servicio solo conoce el puerto, no las funciones de inventario.
@@ -24,6 +26,18 @@ export function usarInventario(puerto: InventoryPort): () => void {
   return () => {
     inventario = anterior
   }
+}
+
+function formatearNumeroPedido(consecutivo: number): string {
+  return `#${String(consecutivo).padStart(4, '0')}`
+}
+
+function normalizarMotivo(motivo: unknown, porDefecto: string): string {
+  return typeof motivo === 'string' && motivo.trim() ? motivo.trim() : porDefecto
+}
+
+function normalizarActor(actor: unknown): string {
+  return typeof actor === 'string' && actor.trim() ? actor.trim() : 'ADMIN'
 }
 
 /**
@@ -40,16 +54,16 @@ export async function generateOrderNumber(tx?: Db): Promise<string> {
       try {
         const res = await repository.nextOrderSequenceValue(client)
         const val = res[0]?.val ? Number(res[0].val) : 1
-        orderNum = `#${String(val).padStart(4, '0')}`
+        orderNum = formatearNumeroPedido(val)
       } catch {
         const count = await repository.countOrders(client)
-        orderNum = `#${String(count + 1).padStart(4, '0')}`
+        orderNum = formatearNumeroPedido(count + 1)
       }
     }
 
     if (!orderNum) {
       const count = await repository.countOrders(client)
-      orderNum = `#${String(count + 1).padStart(4, '0')}`
+      orderNum = formatearNumeroPedido(count + 1)
     }
 
     const exists = await repository.findByNumber(client, orderNum)
@@ -59,7 +73,7 @@ export async function generateOrderNumber(tx?: Db): Promise<string> {
   }
 
   const count = await repository.countOrders(client)
-  return `#${String(count + 1).padStart(4, '0')}`
+  return formatearNumeroPedido(count + 1)
 }
 
 /**
@@ -75,7 +89,7 @@ export async function createOrder(data: ValidatedOrderData): Promise<Authoritati
     const settings = await repository.findSettings(tx)
     const shippingCost = settings?.shippingType === ShippingType.FREE ? 0 : Number(settings?.shippingAmount ?? 30)
 
-    // 2. Verificar existencia, estado activo y obtener snapshots de los productos
+    // 2. Verificar existencia y obtener snapshots de los productos; luego validar y preparar las líneas
     const productIds = Array.from(new Set(consolidatedItems.map((i) => i.productId)))
     const products = await repository.findProductsWithVariants(tx, productIds)
 
@@ -87,72 +101,7 @@ export async function createOrder(data: ValidatedOrderData): Promise<Authoritati
 
     const productsMap = new Map(products.map((p) => [p.id, p]))
 
-    interface PreparedOrderItem {
-      productId: string
-      variantId?: string | null
-      productName: string
-      variantName?: string | null
-      sku: string
-      unitPrice: number
-      quantity: number
-    }
-
-    const preparedItems: PreparedOrderItem[] = []
-
-    // Verificar que todos los productos y variantes estén activos y tengan stock suficiente
-    for (const item of consolidatedItems) {
-      const prod = productsMap.get(item.productId)!
-      if (prod.status !== EntityStatus.ACTIVE) {
-        throw AppError.badRequest(`El producto "${prod.name}" no está disponible para la venta`)
-      }
-
-      if (item.variantId) {
-        const variant = prod.variants.find((v) => v.id === item.variantId)
-        if (!variant) {
-          throw AppError.notFound(`La variante seleccionada no existe para el producto "${prod.name}"`)
-        }
-        if (variant.status !== EntityStatus.ACTIVE) {
-          throw AppError.badRequest(`La variante "${variant.name}" de "${prod.name}" no está disponible para la venta`)
-        }
-        if (variant.stock < item.quantity) {
-          throw AppError.stockConflict(
-            `Stock insuficiente para "${prod.name} (${variant.name})". Disponible: ${variant.stock}, Solicitado: ${item.quantity}`
-          )
-        }
-
-        preparedItems.push({
-          productId: prod.id,
-          variantId: variant.id,
-          productName: `${prod.name} - ${variant.name}`,
-          variantName: variant.name,
-          sku: variant.sku,
-          unitPrice: Number(variant.price),
-          quantity: item.quantity,
-        })
-      } else {
-        // Producto simple: verificar si exige selección de variante obligatoria (RN-002)
-        const activeVariants = prod.variants.filter((v) => v.status === EntityStatus.ACTIVE)
-        if (activeVariants.length > 0) {
-          throw AppError.badRequest(`El producto "${prod.name}" requiere selección de variante`)
-        }
-
-        if (prod.stock < item.quantity) {
-          throw AppError.stockConflict(
-            `Stock insuficiente para "${prod.name}". Disponible: ${prod.stock}, Solicitado: ${item.quantity}`
-          )
-        }
-
-        preparedItems.push({
-          productId: prod.id,
-          variantId: null,
-          productName: prod.name,
-          variantName: null,
-          sku: prod.sku,
-          unitPrice: Number(prod.price),
-          quantity: item.quantity,
-        })
-      }
-    }
+    const preparedItems = prepararLineas(consolidatedItems, productsMap)
 
     // 3. Calcular importes autoritativos de servidor con precisión monetaria (T-006, DT-005)
     const itemsForCalculation = preparedItems.map((item) => ({
@@ -208,35 +157,7 @@ export async function createOrder(data: ValidatedOrderData): Promise<Authoritati
     )
 
     // 7. Retornar contrato autoritativo completo (T-008)
-    const responseItems: AuthoritativeOrderItem[] = createdOrder.items.map((i) => ({
-      productId: i.productId,
-      variantId: i.variantId,
-      productName: i.productName,
-      variantName: i.variantName,
-      sku: i.sku,
-      quantity: i.quantity,
-      unitPrice: Number(i.unitPrice),
-      lineTotal: Number(i.unitPrice) * i.quantity,
-    }))
-
-    const authoritativeResponse: AuthoritativeOrderResponse = {
-      orderId: createdOrder.id,
-      orderNumber: createdOrder.orderNumber,
-      status: createdOrder.status as OrderStatus,
-      items: responseItems,
-      subtotal: Number(createdOrder.subtotal),
-      shippingCost: Number(createdOrder.shippingCost),
-      total: Number(createdOrder.total),
-      currency: 'GTQ',
-      customer: {
-        fullName: createdOrder.customerName,
-        phone: createdOrder.customerPhone,
-        ...(createdOrder.customerEmail ? { email: createdOrder.customerEmail } : {}),
-      },
-      createdAt: createdOrder.createdAt.toISOString(),
-    }
-
-    return authoritativeResponse
+    return aRespuestaAutoritativa(createdOrder)
   })
 }
 
@@ -255,8 +176,8 @@ export async function getById(id: string) {
 
 // Gestión de Cancelaciones y Devoluciones con ciclo de inventario (T-003, DT-004)
 export async function cancelOrder(id: string, reason: string, actor: string = 'ADMIN') {
-  const cleanReason = typeof reason === 'string' && reason.trim() ? reason.trim() : 'Cancelación de pedido'
-  const cleanActor = typeof actor === 'string' && actor.trim() ? actor.trim() : 'ADMIN'
+  const cleanReason = normalizarMotivo(reason, 'Cancelación de pedido')
+  const cleanActor = normalizarActor(actor)
 
   return runInTransaction(async (tx) => {
     const existing = await repository.findWithItems(id, tx)
@@ -280,12 +201,7 @@ export async function cancelOrder(id: string, reason: string, actor: string = 'A
   })
 }
 
-export interface ReturnItemInput {
-  orderItemId: string
-  quantity: number
-  condition: 'APTO_VENTA' | 'DANADO' | 'INSPECCION'
-  restocked?: boolean
-}
+export type ReturnItemInput = ItemDevuelto
 
 export async function returnOrder(
   id: string,
@@ -293,8 +209,8 @@ export async function returnOrder(
   actor: string = 'ADMIN',
   returnItems?: ReturnItemInput[]
 ) {
-  const cleanReason = typeof reason === 'string' && reason.trim() ? reason.trim() : 'Devolución de pedido'
-  const cleanActor = typeof actor === 'string' && actor.trim() ? actor.trim() : 'ADMIN'
+  const cleanReason = normalizarMotivo(reason, 'Devolución de pedido')
+  const cleanActor = normalizarActor(actor)
 
   return runInTransaction(async (tx) => {
     const existing = await repository.findWithItems(id, tx)
@@ -319,8 +235,8 @@ export async function returnOrder(
 }
 
 export async function markOrderReturning(id: string, reason: string, actor: string = 'ADMIN') {
-  const cleanReason = typeof reason === 'string' && reason.trim() ? reason.trim() : 'Paquete no entregado'
-  const cleanActor = typeof actor === 'string' && actor.trim() ? actor.trim() : 'ADMIN'
+  const cleanReason = normalizarMotivo(reason, 'Paquete no entregado')
+  const cleanActor = normalizarActor(actor)
 
   return runInTransaction(async (tx) => {
     const order = await repository.findById(tx, id)
