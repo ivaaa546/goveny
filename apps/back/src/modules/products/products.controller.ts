@@ -39,7 +39,7 @@ export async function toggleStatus(req: ApiRequest, reply: FastifyReply) {
 }
 
 export async function updateStock(req: ApiRequest, reply: FastifyReply) {
-  const product = await productsService.updateStock(req.params.id as string, req.body.stock)
+  const product = await productsService.updateStock(req.params.id as string, req.body.stock, req.admin?.email || 'ADMIN')
   return reply.send(product)
 }
 

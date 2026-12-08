@@ -2,6 +2,7 @@ import * as repository from './products.repository'
 import { EntityStatus } from '../../types/domain'
 import { AppError } from '../../lib/errors'
 import { slugify } from '../../lib/slug'
+import { adjustInventoryItem } from '../inventory/inventory.service'
 
 // Público — T-020, T-021
 export async function listActive(filters: { categorySlug?: string; search?: string; ids?: string[] }) {
@@ -87,7 +88,11 @@ export async function toggleStatus(id: string) {
   return repository.update(id, { status: newStatus })
 }
 
-export async function updateStock(id: string, stock: number) {
+/**
+ * Fija el stock físico de un producto. Pasa por el servicio de inventario para dejar
+ * movimiento en el historial y respetar las unidades reservadas (RN-007).
+ */
+export async function updateStock(id: string, stock: number, actor: string = 'ADMIN') {
   if (stock < 0) {
     throw AppError.badRequest('El stock no puede ser negativo')
   }
@@ -95,7 +100,12 @@ export async function updateStock(id: string, stock: number) {
   if (!existing) {
     throw AppError.notFound('Producto no encontrado')
   }
-  return repository.update(id, { stock })
+  await adjustInventoryItem(
+    `prod:${id}`,
+    { type: 'SET', quantity: stock, reason: 'Ajuste de stock desde el panel de productos' },
+    actor
+  )
+  return repository.findById(id)
 }
 
 export async function toggleFeatured(id: string) {
