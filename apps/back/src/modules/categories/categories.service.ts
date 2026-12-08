@@ -1,6 +1,7 @@
 import * as repository from './categories.repository'
 import { EntityStatus } from '../../types/domain'
 import { AppError } from '../../lib/errors'
+import { slugify } from '../../lib/slug'
 
 // Público — T-019
 export async function listActive() {
@@ -19,7 +20,7 @@ export async function create(data: {
   imageUrl?: string | null
   parentId?: string | null
 }) {
-  const slug = data.slug || data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+  const slug = data.slug || slugify(data.name)
   return repository.create({ ...data, slug })
 }
 

@@ -1,26 +1,24 @@
 import * as repository from './products.repository'
 import { EntityStatus } from '../../types/domain'
 import { AppError } from '../../lib/errors'
+import { slugify } from '../../lib/slug'
 
 // Público — T-020, T-021
 export async function listActive(filters: { categorySlug?: string; search?: string; ids?: string[] }) {
-  let categoryIds: string[] | undefined = undefined;
+  let categoryIds: string[] | undefined = undefined
 
   if (filters.categorySlug) {
-    const targetCategory = await repository.findCategoryBySlug(filters.categorySlug);
-    
-    if (targetCategory) {
-      // Find direct subcategories
-      const subcategories = await repository.findSubcategories([targetCategory.id]);
-      const subIds = subcategories.map(c => c.id);
-      
-      // Find sub-subcategories
-      const subSubcategories = subIds.length > 0 ? await repository.findSubcategories(subIds) : [];
-      
-      categoryIds = [targetCategory.id, ...subIds, ...subSubcategories.map(c => c.id)];
-    } else {
-      categoryIds = ['not-found-id'];
-    }
+    const targetCategory = await repository.findCategoryBySlug(filters.categorySlug)
+
+    // Una categoría inexistente no tiene productos
+    if (!targetCategory) return []
+
+    // Subcategorías directas y los hijos de estas (hasta dos niveles)
+    const subcategories = await repository.findSubcategories([targetCategory.id])
+    const subIds = subcategories.map((c) => c.id)
+    const subSubcategories = subIds.length > 0 ? await repository.findSubcategories(subIds) : []
+
+    categoryIds = [targetCategory.id, ...subIds, ...subSubcategories.map((c) => c.id)]
   }
 
   return repository.listActive({ ids: filters.ids, categoryIds, search: filters.search })
@@ -56,7 +54,7 @@ export async function create(data: {
   price: number; previousPrice?: number; stock: number
   sku: string; imageUrl: string; images?: string[]; categoryId: string
 }) {
-  const slug = data.slug || data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+  const slug = data.slug || slugify(data.name)
   return repository.create({ ...data, slug })
 }
 
@@ -116,6 +114,19 @@ export async function remove(id: string) {
   return repository.remove(id)
 }
 
+// Validaciones de variantes compartidas por la creación y la edición
+function validarPrecioVariante(price: unknown): asserts price is number {
+  if (typeof price !== 'number' || isNaN(price) || price < 0) {
+    throw AppError.badRequest('El precio de la variante debe ser un número mayor o igual a cero')
+  }
+}
+
+function validarStockVariante(stock: unknown): asserts stock is number {
+  if (typeof stock !== 'number' || isNaN(stock) || stock < 0 || !Number.isInteger(stock)) {
+    throw AppError.badRequest('El stock de la variante debe ser un entero mayor o igual a cero')
+  }
+}
+
 // Gestión de variantes (T-005, RF-001)
 export async function listVariants(productId: string) {
   const product = await repository.findById(productId)
@@ -147,13 +158,9 @@ export async function createVariant(productId: string, data: {
   if (!sku) {
     throw AppError.badRequest('El SKU de la variante es obligatorio')
   }
-  if (typeof data.price !== 'number' || isNaN(data.price) || data.price < 0) {
-    throw AppError.badRequest('El precio de la variante debe ser un número mayor o igual a cero')
-  }
+  validarPrecioVariante(data.price)
   const stock = data.stock !== undefined ? Number(data.stock) : 0
-  if (isNaN(stock) || stock < 0 || !Number.isInteger(stock)) {
-    throw AppError.badRequest('El stock de la variante debe ser un entero mayor o igual a cero')
-  }
+  validarStockVariante(stock)
 
   // Verificar SKU único global (en variantes y en productos simples) (T-003, RF-003)
   const [existingVarSku, existingProdSku] = await Promise.all([
@@ -189,16 +196,8 @@ export async function updateVariant(productId: string, variantId: string, data: 
   }
 
   // Validación estricta de tipos (number, no null, no NaN)
-  if (data.price !== undefined) {
-    if (typeof data.price !== 'number' || isNaN(data.price) || data.price < 0) {
-      throw AppError.badRequest('El precio de la variante debe ser un número mayor o igual a cero')
-    }
-  }
-  if (data.stock !== undefined) {
-    if (typeof data.stock !== 'number' || isNaN(data.stock) || data.stock < 0 || !Number.isInteger(data.stock)) {
-      throw AppError.badRequest('El stock de la variante debe ser un entero mayor o igual a cero')
-    }
-  }
+  if (data.price !== undefined) validarPrecioVariante(data.price)
+  if (data.stock !== undefined) validarStockVariante(data.stock)
   if (data.sku !== undefined) {
     const sku = data.sku.trim()
     if (!sku) throw AppError.badRequest('El SKU de la variante no puede estar vacío')
