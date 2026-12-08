@@ -27,6 +27,15 @@ test('capa de servicios: solo services/ conoce el cliente HTTP y los endpoints d
   );
 });
 
+test('capa de servicios: la subida de imágenes vive solo en services/uploads', () => {
+  const infractores = archivos(src)
+    .filter((ruta) => relative(src, ruta) !== join('services', 'uploads.ts'))
+    .filter((ruta) => readFileSync(ruta, 'utf8').includes('/admin/uploads'))
+    .map((ruta) => relative(root, ruta));
+
+  assert.deepEqual(infractores, [], `Estos archivos suben imágenes por su cuenta: ${infractores.join(', ')}`);
+});
+
 test('capa de servicios: cada recurso expone sus operaciones en su propio módulo', () => {
   const esperado = {
     'products.ts': ['listProducts', 'getProductBySlug', 'adminCreateProduct', 'adminDeleteVariant'],

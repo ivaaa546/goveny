@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import * as productsApi from '@/services/products';
 import * as categoriesApi from '@/services/categories';
 import { Category, ProductVariant } from '@/types';
+import { categoryOptions } from '@/lib/categoryPath';
+import { useImageUploads } from '@/hooks/useImageUploads';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
@@ -16,7 +18,12 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
   const [fetchingData, setFetchingData] = useState(true);
-  const [uploading, setUploading] = useState(false);
+  const { uploading, upload: uploadProductImages } = useImageUploads({
+    max: 5,
+    limitMessage: 'Puedes subir un máximo de 5 imágenes.',
+    errorMessage: 'Error subiendo imagen',
+    fallbackErrorMessage: 'Error al subir imagen',
+  });
 
   // Estado de gestión de variantes
   const [variants, setVariants] = useState<ProductVariant[]>([]);
@@ -36,7 +43,12 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
     images: [] as string[],
   });
   const [variantLoading, setVariantLoading] = useState(false);
-  const [uploadingVariantImg, setUploadingVariantImg] = useState(false);
+  const { uploading: uploadingVariantImg, upload: uploadVariantImages } = useImageUploads({
+    max: 3,
+    limitMessage: 'Puedes subir un máximo de 3 imágenes por variante.',
+    errorMessage: 'Error subiendo imagen de variante',
+    fallbackErrorMessage: 'Error al subir imagen de variante',
+  });
 
   const [form, setForm] = useState({
     name: '',
@@ -92,42 +104,15 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
 
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    if (form.images.length + files.length > 5) {
-      alert('Puedes subir un máximo de 5 imágenes.');
-      return;
-    }
+    const newUrls = await uploadProductImages(e, form.images.length);
+    if (newUrls.length === 0) return;
 
-    setUploading(true);
-    const newUrls: string[] = [];
-
-    try {
-      const token = localStorage.getItem('token');
-      for (const file of files) {
-        const formData = new FormData();
-        formData.append('file', file);
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/uploads`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-          body: formData,
-        });
-        if (!res.ok) throw new Error('Error subiendo imagen');
-        const data = await res.json();
-        newUrls.push(data.url);
-      }
-
-      const updatedImages = [...form.images, ...newUrls];
-      setForm({
-        ...form,
-        images: updatedImages,
-        imageUrl: updatedImages[0] || form.imageUrl // La primera es la principal
-      });
-    } catch (err: any) {
-      alert(err.message);
-    } finally {
-      setUploading(false);
-    }
+    const updatedImages = [...form.images, ...newUrls];
+    setForm({
+      ...form,
+      images: updatedImages,
+      imageUrl: updatedImages[0] || form.imageUrl // La primera es la principal
+    });
   };
 
   const removeImage = (index: number) => {
@@ -158,17 +143,6 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
     }
   };
 
-  const getCategoryPath = (cat: Category, allCats: Category[]): string => {
-    if (!cat.parentId) return cat.name;
-    const parent = allCats.find(c => c.id === cat.parentId);
-    if (!parent) return cat.name;
-    return `${getCategoryPath(parent, allCats)} > ${cat.name}`;
-  };
-
-  const sortedCategories = [...categories].sort((a, b) =>
-    getCategoryPath(a, categories).localeCompare(getCategoryPath(b, categories))
-  );
-
   const handleAddVariant = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!variantForm.name.trim() || !variantForm.sku.trim() || !variantForm.price) {
@@ -197,38 +171,13 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
   };
 
   const handleVariantImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    if (variantForm.images.length + files.length > 3) {
-      alert('Puedes subir un máximo de 3 imágenes por variante.');
-      return;
-    }
+    const newUrls = await uploadVariantImages(e, variantForm.images.length);
+    if (newUrls.length === 0) return;
 
-    setUploadingVariantImg(true);
-    const newUrls: string[] = [];
-    try {
-      const token = localStorage.getItem('token');
-      for (const file of files) {
-        const formData = new FormData();
-        formData.append('file', file);
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/uploads`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-          body: formData,
-        });
-        if (!res.ok) throw new Error('Error subiendo imagen de variante');
-        const data = await res.json();
-        newUrls.push(data.url);
-      }
-      setVariantForm((prev) => ({
-        ...prev,
-        images: [...prev.images, ...newUrls],
-      }));
-    } catch (err: any) {
-      alert(err.message || 'Error al subir imagen de variante');
-    } finally {
-      setUploadingVariantImg(false);
-    }
+    setVariantForm((prev) => ({
+      ...prev,
+      images: [...prev.images, ...newUrls],
+    }));
   };
 
   const removeVariantImage = (index: number) => {
@@ -331,7 +280,7 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
           onChange={e => setForm({...form, categoryId: e.target.value})}
         >
           <option value="">Selecciona una categoría</option>
-          {sortedCategories.map(c => <option key={c.id} value={c.id}>{getCategoryPath(c, categories)}</option>)}
+          {categoryOptions(categories).map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
         </Select>
 
         <div className="flex flex-col space-y-2 pt-2 border-t">

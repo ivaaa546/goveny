@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as settingsApi from '@/services/settings';
+import { uploadImage } from '@/services/uploads';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 
@@ -103,21 +104,12 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
     if (!file) return;
 
     setUploadingIdx(idx);
-    const formData = new FormData();
-    formData.append('file', file);
 
     try {
-      const token = localStorage.getItem('token');
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/uploads`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-        body: formData,
-      });
-      if (!res.ok) throw new Error('Error subiendo imagen');
-      const data = await res.json();
+      const url = await uploadImage(file);
 
       const newBanners = [...banners];
-      newBanners[idx].imageUrl = data.url;
+      newBanners[idx].imageUrl = url;
       setBanners(newBanners);
     } catch (err: any) {
       alert(err.message);
@@ -143,16 +135,10 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadingLogo(true);
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('kind', 'logo');
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/uploads`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: formData });
-      if (!response.ok) throw new Error('No se pudo subir el logo');
-      const data = await response.json();
-      setLogoUrl(data.url);
-      await settingsApi.saveLogo(data.url);
+      const url = await uploadImage(file, { kind: 'logo', errorMessage: 'No se pudo subir el logo' });
+      setLogoUrl(url);
+      await settingsApi.saveLogo(url);
       showSaved('Logo actualizado correctamente.');
     } catch (err: any) {
       alert(err.message);

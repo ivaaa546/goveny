@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import * as productsApi from '@/services/products';
 import * as categoriesApi from '@/services/categories';
 import { Category } from '@/types';
+import { categoryOptions } from '@/lib/categoryPath';
+import { useImageUploads } from '@/hooks/useImageUploads';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
@@ -23,7 +25,6 @@ export default function NuevoProducto() {
   const router = useRouter();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
-  const [uploading, setUploading] = useState(false);
 
   // Formulario de producto base
   const [form, setForm] = useState({
@@ -50,7 +51,18 @@ export default function NuevoProducto() {
     stock: '',
     images: [],
   });
-  const [uploadingVariantImg, setUploadingVariantImg] = useState(false);
+  const { uploading, upload: uploadProductImages } = useImageUploads({
+    max: 5,
+    limitMessage: 'Puedes subir un máximo de 5 imágenes para el producto.',
+    errorMessage: 'Error subiendo imagen',
+    fallbackErrorMessage: 'Error al subir imagen',
+  });
+  const { uploading: uploadingVariantImg, upload: uploadVariantImages } = useImageUploads({
+    max: 3,
+    limitMessage: 'Puedes subir un máximo de 3 imágenes por variante.',
+    errorMessage: 'Error subiendo imagen de variante',
+    fallbackErrorMessage: 'Error al subir imagen de variante',
+  });
 
   useEffect(() => {
     categoriesApi.adminListCategories().then(setCategories);
@@ -58,42 +70,15 @@ export default function NuevoProducto() {
 
   // Subir imágenes principales del producto
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    if (form.images.length + files.length > 5) {
-      alert('Puedes subir un máximo de 5 imágenes para el producto.');
-      return;
-    }
+    const newUrls = await uploadProductImages(e, form.images.length);
+    if (newUrls.length === 0) return;
 
-    setUploading(true);
-    const newUrls: string[] = [];
-
-    try {
-      const token = localStorage.getItem('token');
-      for (const file of files) {
-        const formData = new FormData();
-        formData.append('file', file);
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/uploads`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-          body: formData,
-        });
-        if (!res.ok) throw new Error('Error subiendo imagen');
-        const data = await res.json();
-        newUrls.push(data.url);
-      }
-
-      const updatedImages = [...form.images, ...newUrls];
-      setForm({
-        ...form,
-        images: updatedImages,
-        imageUrl: updatedImages[0] || form.imageUrl,
-      });
-    } catch (err: any) {
-      alert(err.message || 'Error al subir imagen');
-    } finally {
-      setUploading(false);
-    }
+    const updatedImages = [...form.images, ...newUrls];
+    setForm({
+      ...form,
+      images: updatedImages,
+      imageUrl: updatedImages[0] || form.imageUrl,
+    });
   };
 
   const removeImage = (index: number) => {
@@ -108,40 +93,13 @@ export default function NuevoProducto() {
 
   // Subir imágenes para la variante en edición
   const handleVariantImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    if (currentVariant.images.length + files.length > 3) {
-      alert('Puedes subir un máximo de 3 imágenes por variante.');
-      return;
-    }
+    const newUrls = await uploadVariantImages(e, currentVariant.images.length);
+    if (newUrls.length === 0) return;
 
-    setUploadingVariantImg(true);
-    const newUrls: string[] = [];
-
-    try {
-      const token = localStorage.getItem('token');
-      for (const file of files) {
-        const formData = new FormData();
-        formData.append('file', file);
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/uploads`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-          body: formData,
-        });
-        if (!res.ok) throw new Error('Error subiendo imagen de variante');
-        const data = await res.json();
-        newUrls.push(data.url);
-      }
-
-      setCurrentVariant((prev) => ({
-        ...prev,
-        images: [...prev.images, ...newUrls],
-      }));
-    } catch (err: any) {
-      alert(err.message || 'Error al subir imagen de variante');
-    } finally {
-      setUploadingVariantImg(false);
-    }
+    setCurrentVariant((prev) => ({
+      ...prev,
+      images: [...prev.images, ...newUrls],
+    }));
   };
 
   const removeVariantImage = (index: number) => {
@@ -233,17 +191,6 @@ export default function NuevoProducto() {
     }
   };
 
-  const getCategoryPath = (cat: Category, allCats: Category[]): string => {
-    if (!cat.parentId) return cat.name;
-    const parent = allCats.find((c) => c.id === cat.parentId);
-    if (!parent) return cat.name;
-    return `${getCategoryPath(parent, allCats)} > ${cat.name}`;
-  };
-
-  const sortedCategories = [...categories].sort((a, b) =>
-    getCategoryPath(a, categories).localeCompare(getCategoryPath(b, categories))
-  );
-
   return (
     <div className="max-w-3xl bg-white border border-neutral-200 rounded-xl p-6 sm:p-8">
       <div className="flex items-center justify-between mb-6 border-b pb-4">
@@ -321,9 +268,9 @@ export default function NuevoProducto() {
             onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
           >
             <option value="">Selecciona una categoría</option>
-            {sortedCategories.map((c) => (
+            {categoryOptions(categories).map((c) => (
               <option key={c.id} value={c.id}>
-                {getCategoryPath(c, categories)}
+                {c.label}
               </option>
             ))}
           </Select>
