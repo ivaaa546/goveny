@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { fetcher } from '@/services/api';
+import * as ordersApi from '@/services/orders';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/BadgeCard';
 import Link from 'next/link';
@@ -15,7 +15,7 @@ export default function AdminOrderDetail({ params }: { params: { id: string } })
 
   const loadOrder = async () => {
     try {
-      const data = await fetcher(`/admin/orders/${params.id}`, { requireAuth: true });
+      const data = await ordersApi.adminGetOrder(params.id);
       setOrder(data);
     } catch (err: any) {
       alert(err.message);
@@ -37,11 +37,7 @@ export default function AdminOrderDetail({ params }: { params: { id: string } })
     if (!confirm(`¿Avanzar pedido a ${nextStatus}?`)) return;
 
     try {
-      await fetcher(`/admin/orders/${params.id}/status`, {
-        method: 'PATCH',
-        requireAuth: true,
-        body: JSON.stringify({ status: nextStatus }),
-      });
+      await ordersApi.setOrderStatus(params.id, nextStatus);
       loadOrder();
     } catch (err: any) {
       alert(err.message);
@@ -54,11 +50,7 @@ export default function AdminOrderDetail({ params }: { params: { id: string } })
     const finalReason = reason.trim() || 'Cancelado por administración';
 
     try {
-      await fetcher(`/admin/orders/${params.id}/cancel`, {
-        method: 'POST',
-        requireAuth: true,
-        body: JSON.stringify({ reason: finalReason, actor: 'ADMIN' }),
-      });
+      await ordersApi.cancelOrder(params.id, { reason: finalReason, actor: 'ADMIN' });
       alert('Pedido cancelado y stock repuesto correctamente.');
       loadOrder();
     } catch (err: any) {
@@ -77,11 +69,7 @@ export default function AdminOrderDetail({ params }: { params: { id: string } })
     const finalReason = returnReason.trim() || 'Devolución procesada por administración';
 
     try {
-      await fetcher(`/admin/orders/${params.id}/return`, {
-        method: 'POST',
-        requireAuth: true,
-        body: JSON.stringify({ reason: finalReason, actor: 'ADMIN', items }),
-      });
+      await ordersApi.returnOrder(params.id, { reason: finalReason, actor: 'ADMIN', items });
       alert('Devolución registrada correctamente. Solo los productos aptos fueron repuestos.');
       setReturnDialogOpen(false);
       loadOrder();
@@ -94,11 +82,7 @@ export default function AdminOrderDetail({ params }: { params: { id: string } })
     const reason = prompt('Selecciona o indica el motivo del retorno por no entrega:', 'Devuelto por la transportadora');
     if (reason === null) return;
     try {
-      await fetcher(`/admin/orders/${params.id}/returning`, {
-        method: 'POST',
-        requireAuth: true,
-        body: JSON.stringify({ reason: reason.trim() || 'Paquete no entregado', actor: 'ADMIN' }),
-      });
+      await ordersApi.markOrderReturning(params.id, { reason: reason.trim() || 'Paquete no entregado', actor: 'ADMIN' });
       alert('Pedido marcado como retornando. Procesa la recepción cuando el paquete regrese.');
       loadOrder();
     } catch (err: any) {

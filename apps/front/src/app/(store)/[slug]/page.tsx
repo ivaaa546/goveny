@@ -1,5 +1,6 @@
 import React from 'react';
-import { fetcher, ApiError } from '@/services/api';
+import { getProductBySlug } from '@/services/products';
+import { ApiError } from '@/services/api';
 import { Product } from '@/types';
 import { notFound } from 'next/navigation';
 import { ProductClientView } from '@/components/features/ProductClientView';
@@ -13,7 +14,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
   let loadError: string | null = null;
 
   try {
-    product = await fetcher<Product>(`/products/${params.slug}`);
+    product = await getProductBySlug(params.slug);
   } catch (error: unknown) {
     if (error instanceof ApiError && error.status === 404) {
       notFound();

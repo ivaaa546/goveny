@@ -1,13 +1,13 @@
 import React from 'react';
 import Link from 'next/link';
-import { fetcher } from '@/services/api';
+import { getSettings } from '@/services/settings';
 
 export default async function Footer() {
   let storeName = 'E-COMMERCE';
   let footerTagline = 'Tu tienda de confianza con pago contra entrega en toda Guatemala.';
   let footerCopyright = 'Todos los derechos reservados. Pago contra entrega garantizado.';
   try {
-    const res = await fetcher<any>('/settings');
+    const res = await getSettings();
     if (res?.storeName) storeName = res.storeName;
     if (res?.footerTagline) footerTagline = res.footerTagline;
     if (res?.footerCopyright) footerCopyright = res.footerCopyright;

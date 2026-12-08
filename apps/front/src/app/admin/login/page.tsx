@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
-import { fetcher } from '@/services/api';
+import { login } from '@/services/auth';
 
 export default function AdminLogin() {
   const router = useRouter();
@@ -19,10 +19,7 @@ export default function AdminLogin() {
     setError('');
 
     try {
-      const res = await fetcher<{ token: string }>('/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      });
+      const res = await login(email, password);
 
       localStorage.setItem('token', res.token);
       router.push('/admin');

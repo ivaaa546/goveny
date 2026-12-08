@@ -6,9 +6,11 @@ import { useCartStore } from '@/store/useCartStore';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
-import { fetcher, ApiError } from '@/services/api';
+import { ApiError } from '@/services/api';
+import { createOrder } from '@/services/orders';
+import { getProductsByIds } from '@/services/products';
+import { getSettings } from '@/services/settings';
 import { trackMetaEvent } from '@/lib/metaPixel';
-import { AuthoritativeOrderResponse, Product } from '@/types';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 
 export default function CheckoutPage() {
@@ -44,7 +46,7 @@ export default function CheckoutPage() {
     setSettingsLoading(true);
     setSettingsError(null);
     try {
-      const res = await fetcher<{ shipping: { type: string; amount: number | string } }>('/settings');
+      const res = await getSettings<{ shipping: { type: string; amount: number | string } }>();
       const cost = res.shipping.type === 'FREE' ? 0 : Number(res.shipping.amount);
       if (isNaN(cost) || cost < 0) {
         throw new Error('Configuración de envío inválida');
@@ -101,8 +103,8 @@ export default function CheckoutPage() {
     try {
       const idsParam = items.map((i) => i.productId).join(',');
       const [freshProducts, freshSettings] = await Promise.all([
-        fetcher<Product[]>(`/products?ids=${idsParam}`),
-        fetcher<{ shipping: { type: string; amount: number | string } }>('/settings'),
+        getProductsByIds(idsParam),
+        getSettings<{ shipping: { type: string; amount: number | string } }>(),
       ]);
       const freshMap = new Map(freshProducts.map((p) => [p.id, p]));
       const freshShipping = freshSettings.shipping.type === 'FREE' ? 0 : Number(freshSettings.shipping.amount);
@@ -230,10 +232,7 @@ export default function CheckoutPage() {
         paymentMethod: 'CASH_ON_DELIVERY',
       };
 
-      const order = await fetcher<AuthoritativeOrderResponse>('/orders', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
+      const order = await createOrder(payload);
 
       // T-024, T-025, T-026: Guardar la respuesta autoritativa antes de vaciar el carrito
       if (typeof window !== 'undefined') {

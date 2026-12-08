@@ -1,10 +1,9 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
-import { fetcher } from '@/services/api';
+import * as inventoryApi from '@/services/inventory';
 import {
   InventoryItem,
-  InventoryListResponse,
   InventoryMovementDTO,
   InventoryFilter,
   AdjustmentType,
@@ -50,10 +49,7 @@ export default function AdminInventario() {
         ...(search ? { search } : {}),
       });
 
-      const data = await fetcher<InventoryListResponse>(
-        `/admin/inventory?${queryParams.toString()}`,
-        { requireAuth: true }
-      );
+      const data = await inventoryApi.listInventory(queryParams.toString());
 
       setItems(data.items);
       setTotal(data.total);
@@ -75,10 +71,7 @@ export default function AdminInventario() {
     setMovementsPage(p);
     setLoadingMovements(true);
     try {
-      const data = await fetcher<{ movements: InventoryMovementDTO[]; total: number }>(
-        `/admin/inventory/${encodeURIComponent(item.id)}/movements?page=${p}&limit=10`,
-        { requireAuth: true }
-      );
+      const data = await inventoryApi.listInventoryMovements(item.id, p);
       setMovements(data.movements);
       setMovementsTotal(data.total);
     } catch (err: unknown) {
@@ -117,14 +110,10 @@ export default function AdminInventario() {
     setAdjustError('');
 
     try {
-      await fetcher(`/admin/inventory/${encodeURIComponent(adjustingItem.id)}/adjustments`, {
-        method: 'POST',
-        requireAuth: true,
-        body: JSON.stringify({
-          type: adjustType,
-          quantity: parsedQty,
-          reason: adjustReason.trim(),
-        }),
+      await inventoryApi.adjustInventory(adjustingItem.id, {
+        type: adjustType,
+        quantity: parsedQty,
+        reason: adjustReason.trim(),
       });
 
       setAdjustingItem(null);

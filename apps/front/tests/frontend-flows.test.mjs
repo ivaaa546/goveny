@@ -17,8 +17,11 @@ test('T-034: carrito actualiza datos vigentes y limita cantidades al stock conoc
 
 test('T-034: checkout concilia productos y settings antes de crear pedido', () => {
   const source = read('src/app/(store)/checkout/page.tsx');
-  assert.match(source, /fetcher<Product\[\]>\(`\/products\?ids=\$\{idsParam\}`\)/);
-  assert.match(source, /fetcher<\{ shipping: \{ type: string; amount: number \| string \} \}>\('\/settings'\)/);
+  // La conciliación consulta productos y settings vigentes a través de la capa de servicios
+  assert.match(source, /getProductsByIds\(idsParam\)/);
+  assert.match(source, /getSettings<\{ shipping: \{ type: string; amount: number \| string \} \}>\(\)/);
+  assert.match(read('src/services/products.ts'), /`\/products\?ids=\$\{idsParam\}`/);
+  assert.match(read('src/services/settings.ts'), /fetcher<T>\('\/settings'\)/);
   assert.match(source, /setRequiresReconfirmation\(true\)/);
   assert.match(source, /No se pudo validar el carrito con datos vigentes del servidor/);
   assert.match(source, /sessionStorage\.setItem\('last-confirmed-order'/);

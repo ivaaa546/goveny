@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { fetcher } from '@/services/api';
+import * as productsApi from '@/services/products';
+import * as categoriesApi from '@/services/categories';
 import { Category } from '@/types';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -52,7 +53,7 @@ export default function NuevoProducto() {
   const [uploadingVariantImg, setUploadingVariantImg] = useState(false);
 
   useEffect(() => {
-    fetcher<Category[]>('/admin/categories', { requireAuth: true }).then(setCategories);
+    categoriesApi.adminListCategories().then(setCategories);
   }, []);
 
   // Subir imágenes principales del producto
@@ -205,30 +206,22 @@ export default function NuevoProducto() {
         : parseInt(form.stock, 10) || 0;
 
       // 1. Crear producto base
-      const newProduct = await fetcher<{ id: string }>('/admin/products', {
-        method: 'POST',
-        requireAuth: true,
-        body: JSON.stringify({
-          ...form,
-          price: parseFloat(form.price),
-          previousPrice: form.previousPrice ? parseFloat(form.previousPrice) : undefined,
-          stock: totalStock,
-        }),
+      const newProduct = await productsApi.adminCreateProduct({
+        ...form,
+        price: parseFloat(form.price),
+        previousPrice: form.previousPrice ? parseFloat(form.previousPrice) : undefined,
+        stock: totalStock,
       });
 
       // 2. Si tiene variantes, crearlas asociadas al nuevo producto
       if (hasVariants && variantsList.length > 0) {
         for (const variant of variantsList) {
-          await fetcher(`/admin/products/${newProduct.id}/variants`, {
-            method: 'POST',
-            requireAuth: true,
-            body: JSON.stringify({
-              name: variant.name,
-              sku: variant.sku,
-              price: parseFloat(variant.price),
-              stock: variant.stock ? parseInt(variant.stock, 10) : 0,
-              images: variant.images,
-            }),
+          await productsApi.adminCreateVariant(newProduct.id, {
+            name: variant.name,
+            sku: variant.sku,
+            price: parseFloat(variant.price),
+            stock: variant.stock ? parseInt(variant.stock, 10) : 0,
+            images: variant.images,
           });
         }
       }

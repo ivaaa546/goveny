@@ -3,7 +3,8 @@ import { ProductCard } from '@/components/features/ProductCard';
 import { ProductCarousel } from '@/components/features/ProductCarousel';
 import { CategoryCarousel } from '@/components/features/CategoryCarousel';
 import { selectHomeShowcase } from '@/lib/catalog';
-import { fetcher } from '@/services/api';
+import { listProducts } from '@/services/products';
+import { listCategories } from '@/services/categories';
 import { Category, Product } from '@/types';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -11,7 +12,7 @@ import { ArrowRight } from 'lucide-react';
 export default async function Home() {
   let products: Product[] = [], categories: Category[] = [];
   let failed = false;
-  try { [products, categories] = await Promise.all([fetcher<Product[]>('/products'), fetcher<Category[]>('/categories')]); } catch { failed = true; }
+  try { [products, categories] = await Promise.all([listProducts(), listCategories()]); } catch { failed = true; }
   const selected = selectHomeShowcase(products, 12);
   const allIds = (c: Category): string[] => [c.id, ...(c.subCategories || []).flatMap(allIds)];
   return <div className="pb-20">

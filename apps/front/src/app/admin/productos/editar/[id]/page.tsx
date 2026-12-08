@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { fetcher } from '@/services/api';
-import { Category, Product, ProductVariant } from '@/types';
+import * as productsApi from '@/services/products';
+import * as categoriesApi from '@/services/categories';
+import { Category, ProductVariant } from '@/types';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
@@ -54,9 +55,9 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
     const loadData = async () => {
       try {
         const [cats, products, vars] = await Promise.all([
-          fetcher<Category[]>('/admin/categories', { requireAuth: true }),
-          fetcher<Product[]>('/admin/products', { requireAuth: true }),
-          fetcher<ProductVariant[]>(`/admin/products/${params.id}/variants`, { requireAuth: true }).catch(() => [] as ProductVariant[])
+          categoriesApi.adminListCategories(),
+          productsApi.adminListProducts(),
+          productsApi.adminListVariants(params.id).catch(() => [] as ProductVariant[])
         ]);
         setCategories(cats);
         setVariants(vars || []);
@@ -144,15 +145,11 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
     e.preventDefault();
     setLoading(true);
     try {
-      await fetcher(`/admin/products/${params.id}`, {
-        method: 'PUT',
-        requireAuth: true,
-        body: JSON.stringify({
-          ...form,
-          price: parseFloat(form.price),
-          previousPrice: form.previousPrice ? parseFloat(form.previousPrice) : null,
-          stock: parseInt(form.stock, 10),
-        }),
+      await productsApi.adminUpdateProduct(params.id, {
+        ...form,
+        price: parseFloat(form.price),
+        previousPrice: form.previousPrice ? parseFloat(form.previousPrice) : null,
+        stock: parseInt(form.stock, 10),
       });
       router.push('/admin/productos');
     } catch (err: any) {
@@ -181,16 +178,12 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
 
     setVariantLoading(true);
     try {
-      const newVar = await fetcher<ProductVariant>(`/admin/products/${params.id}/variants`, {
-        method: 'POST',
-        requireAuth: true,
-        body: JSON.stringify({
-          name: variantForm.name.trim(),
-          sku: variantForm.sku.trim(),
-          price: parseFloat(variantForm.price),
-          stock: variantForm.stock ? parseInt(variantForm.stock, 10) : 0,
-          images: variantForm.images || [],
-        }),
+      const newVar = await productsApi.adminCreateVariant(params.id, {
+        name: variantForm.name.trim(),
+        sku: variantForm.sku.trim(),
+        price: parseFloat(variantForm.price),
+        stock: variantForm.stock ? parseInt(variantForm.stock, 10) : 0,
+        images: variantForm.images || [],
       });
 
       setVariants([...variants, newVar]);
@@ -250,10 +243,7 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
     if (!confirm('¿Estás seguro de eliminar esta variante?')) return;
 
     try {
-      await fetcher(`/admin/products/${params.id}/variants/${variantId}`, {
-        method: 'DELETE',
-        requireAuth: true,
-      });
+      await productsApi.adminDeleteVariant(params.id, variantId);
 
       setVariants(variants.filter((v) => v.id !== variantId));
     } catch (err: any) {
@@ -279,16 +269,12 @@ export default function EditarProducto({ params }: { params: { id: string } }) {
     }
 
     try {
-      const updated = await fetcher<ProductVariant>(`/admin/products/${params.id}/variants/${variantId}`, {
-        method: 'PUT',
-        requireAuth: true,
-        body: JSON.stringify({
-          name: editingVariantData.name.trim(),
-          sku: editingVariantData.sku.trim(),
-          price: parseFloat(editingVariantData.price),
-          stock: parseInt(editingVariantData.stock, 10) || 0,
-          images: editingVariantData.images || [],
-        }),
+      const updated = await productsApi.adminUpdateVariant(params.id, variantId, {
+        name: editingVariantData.name.trim(),
+        sku: editingVariantData.sku.trim(),
+        price: parseFloat(editingVariantData.price),
+        stock: parseInt(editingVariantData.stock, 10) || 0,
+        images: editingVariantData.images || [],
       });
 
       setVariants(variants.map((v) => (v.id === variantId ? updated : v)));

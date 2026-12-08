@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { fetcher } from '@/services/api';
+import * as settingsApi from '@/services/settings';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 
@@ -71,7 +71,7 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
     setLoading(true);
     setLoadError('');
     try {
-      const res = await fetcher<any>('/settings');
+      const res = await settingsApi.getSettings();
       if (res.storeName) setStoreName(res.storeName);
       if (res.footerTagline) setFooterTagline(res.footerTagline);
       if (res.footerCopyright) setFooterCopyright(res.footerCopyright);
@@ -130,11 +130,7 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
     e.preventDefault();
     setSaving(true);
     try {
-      await fetcher('/admin/settings/store-name', {
-        method: 'PUT',
-        requireAuth: true,
-        body: JSON.stringify({ storeName }),
-      });
+      await settingsApi.saveStoreName(storeName);
       showSaved('Nombre de la tienda actualizado correctamente.');
     } catch (err: any) {
       alert(err.message);
@@ -156,7 +152,7 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
       if (!response.ok) throw new Error('No se pudo subir el logo');
       const data = await response.json();
       setLogoUrl(data.url);
-      await fetcher('/admin/settings/logo', { method: 'PUT', requireAuth: true, body: JSON.stringify({ logoUrl: data.url }) });
+      await settingsApi.saveLogo(data.url);
       showSaved('Logo actualizado correctamente.');
     } catch (err: any) {
       alert(err.message);
@@ -168,7 +164,7 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
   const handleRemoveLogo = async () => {
     setSaving(true);
     try {
-      await fetcher('/admin/settings/logo', { method: 'PUT', requireAuth: true, body: JSON.stringify({ logoUrl: '' }) });
+      await settingsApi.saveLogo('');
       setLogoUrl('');
       showSaved('Logo eliminado. Se mostrará el nombre de la tienda.');
     } catch (err: any) {
@@ -182,11 +178,7 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
     e.preventDefault();
     setSaving(true);
     try {
-      await fetcher('/admin/settings/shipping', {
-        method: 'PUT',
-        requireAuth: true,
-        body: JSON.stringify({ type: shipping.type, amount: parseFloat(shipping.amount) }),
-      });
+      await settingsApi.saveShipping({ type: shipping.type, amount: parseFloat(shipping.amount) });
       showSaved('Envío actualizado correctamente.');
     } catch (err: any) {
       alert(err.message);
@@ -199,11 +191,7 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
     e.preventDefault();
     setSaving(true);
     try {
-      await fetcher('/admin/settings/meta-pixel', {
-        method: 'PUT',
-        requireAuth: true,
-        body: JSON.stringify({ metaPixelId }),
-      });
+      await settingsApi.saveMetaPixel(metaPixelId);
       showSaved('Meta Pixel actualizado correctamente.');
     } catch (err: any) {
       alert(err.message);
@@ -216,7 +204,7 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
     e.preventDefault();
     setSaving(true);
     try {
-      await fetcher('/admin/settings/footer', { method: 'PUT', requireAuth: true, body: JSON.stringify({ tagline: footerTagline, copyright: footerCopyright }) });
+      await settingsApi.saveFooter({ tagline: footerTagline, copyright: footerCopyright });
       showSaved('Footer actualizado correctamente.');
     } catch (err: any) {
       alert(err.message);
@@ -231,11 +219,7 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
     try {
       // Filtrar banners inválidos sin imagen
       const validBanners = banners.filter(b => b.imageUrl);
-      await fetcher('/admin/settings/banners', {
-        method: 'PUT',
-        requireAuth: true,
-        body: JSON.stringify({ banners: validBanners }),
-      });
+      await settingsApi.saveBanners(validBanners);
       showSaved('Campañas actualizadas correctamente.');
     } catch (err: any) {
       alert(err.message);
@@ -264,11 +248,7 @@ export default function AdminSettings({ section }: { section: SettingsSectionId 
     e.preventDefault();
     setSaving(true);
     try {
-      await fetcher('/admin/settings/quick-links', {
-        method: 'PUT',
-        requireAuth: true,
-        body: JSON.stringify({ active: quickLinksActive, links: quickLinks }),
-      });
+      await settingsApi.saveQuickLinks({ active: quickLinksActive, links: quickLinks });
       showSaved('Enlaces rápidos actualizados correctamente.');
     } catch (err: any) {
       alert(err.message);

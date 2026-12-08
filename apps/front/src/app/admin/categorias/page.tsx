@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { fetcher } from '@/services/api';
+import * as categoriesApi from '@/services/categories';
 import { Category } from '@/types';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -37,7 +37,7 @@ export default function AdminCategories() {
 
   const loadCategories = async () => {
     try {
-      const data = await fetcher<Category[]>('/admin/categories', { requireAuth: true });
+      const data = await categoriesApi.adminListCategories();
       setCategories(data);
     } catch (err: any) {
       setError(err.message || 'Error cargando categorías');
@@ -82,27 +82,19 @@ export default function AdminCategories() {
         ? encodeCategoryIcon(newCatIcon)
         : preservedCustomImage;
 
-      const body = JSON.stringify({
+      const body = {
         name: newCatName,
         description: newCatDesc,
         parentId: newCatParentId || null,
         imageUrl: resolvedImageUrl,
-      });
+      };
 
       if (editingCat) {
         // Edit existing
-        await fetcher(`/admin/categories/${editingCat.id}`, {
-          method: 'PUT',
-          requireAuth: true,
-          body,
-        });
+        await categoriesApi.adminUpdateCategory(editingCat.id, body);
       } else {
         // Create new
-        await fetcher('/admin/categories', {
-          method: 'POST',
-          requireAuth: true,
-          body,
-        });
+        await categoriesApi.adminCreateCategory(body);
       }
 
       closeForm();
@@ -115,11 +107,7 @@ export default function AdminCategories() {
   const handleToggleStatus = async (id: string, currentStatus: string) => {
     const newStatus = currentStatus === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
     try {
-      await fetcher(`/admin/categories/${id}/status`, {
-        method: 'PATCH',
-        requireAuth: true,
-        body: JSON.stringify({ status: newStatus }),
-      });
+      await categoriesApi.setCategoryStatus(id, newStatus);
       loadCategories();
     } catch (err: any) {
       alert(err.message || 'Error al cambiar estado');
@@ -129,7 +117,7 @@ export default function AdminCategories() {
   const handleDelete = async (id: string) => {
     if (!confirm('¿Seguro que deseas eliminar esta categoría? Solo se podrá si no tiene productos activos.')) return;
     try {
-      await fetcher(`/admin/categories/${id}`, { method: 'DELETE', requireAuth: true });
+      await categoriesApi.adminDeleteCategory(id);
       loadCategories();
     } catch (err: any) {
       alert(err.message || 'Error al eliminar');

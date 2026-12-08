@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useId } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, X } from 'lucide-react';
-import { fetcher } from '@/services/api';
+import { searchProducts } from '@/services/products';
 import { Product } from '@/types';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -40,7 +40,7 @@ export default function SearchBar() {
       setLoading(true);
       try {
         // Usa el mismo endpoint de productos con la búsqueda
-        const results = await fetcher<Product[]>(`/products?search=${encodeURIComponent(query.trim())}`);
+        const results = await searchProducts(query.trim());
         setSuggestions(results.slice(0, 5)); // Mostrar solo los top 5 resultados rápidos
         setShowSuggestions(true);
       } catch (error) {

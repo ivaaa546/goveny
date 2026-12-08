@@ -3,7 +3,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import CartIcon from './CartIcon';
 import SearchBar from '../features/SearchBar';
-import { fetcher } from '@/services/api';
+import { listCategories } from '@/services/categories';
+import { getSettings } from '@/services/settings';
 import { Category } from '@/types';
 import NavbarCategories from './NavbarCategories';
 import MobileNav from './MobileNav';
@@ -17,8 +18,8 @@ export default async function Navbar() {
 
   try {
     const [catsRes, settingsRes] = await Promise.all([
-      fetcher<Category[]>('/categories'),
-      fetcher<any>('/settings')
+      listCategories(),
+      getSettings()
     ]);
     categories = catsRes;
     if (settingsRes) {

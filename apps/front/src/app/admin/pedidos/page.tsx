@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { fetcher } from '@/services/api';
+import * as ordersApi from '@/services/orders';
 import { Badge } from '@/components/ui/BadgeCard';
 import { Pagination } from '@/components/ui/Pagination';
 import { Search, X } from 'lucide-react';
@@ -26,7 +26,7 @@ export default function AdminOrders() {
   const pageSize = 10;
 
   useEffect(() => {
-    fetcher<Order[]>('/admin/orders', { requireAuth: true })
+    ordersApi.adminListOrders<Order>()
       .then(setOrders)
       .catch(err => setError(err.message || 'No pudimos cargar los pedidos'))
       .finally(() => setLoading(false));

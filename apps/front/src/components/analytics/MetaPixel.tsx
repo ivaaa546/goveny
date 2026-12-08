@@ -2,7 +2,7 @@
 
 import Script from 'next/script';
 import { useEffect, useState } from 'react';
-import { fetcher } from '@/services/api';
+import { getSettings } from '@/services/settings';
 
 const envPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 
@@ -10,7 +10,7 @@ export default function MetaPixel() {
   const [pixelId, setPixelId] = useState(envPixelId);
 
   useEffect(() => {
-    fetcher<{ metaPixelId?: string | null }>('/settings')
+    getSettings<{ metaPixelId?: string | null }>()
       .then(settings => setPixelId(settings.metaPixelId || envPixelId))
       .catch(() => setPixelId(envPixelId));
   }, []);

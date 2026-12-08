@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import { CatalogBrowser } from '@/components/features/CatalogBrowser';
-import { fetcher } from '@/services/api';
+import { listProducts } from '@/services/products';
+import { listCategories } from '@/services/categories';
 import { Category, Product } from '@/types';
 
 export default async function ProductosPage({
@@ -24,11 +25,9 @@ export default async function ProductosPage({
   if (search) queryParams.append('search', search);
 
   const qs = queryParams.toString();
-  const endpoint = `/products${qs ? `?${qs}` : ''}`;
-
   const [productsRes, categoriesRes] = await Promise.allSettled([
-    fetcher<Product[]>(endpoint),
-    fetcher<Category[]>('/categories'),
+    listProducts(qs),
+    listCategories(),
   ]);
 
   let productsError: string | null = null;

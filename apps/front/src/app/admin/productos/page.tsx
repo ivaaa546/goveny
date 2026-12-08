@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { fetcher } from '@/services/api';
+import * as productsApi from '@/services/products';
 import { Product } from '@/types';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/BadgeCard';
@@ -20,7 +20,7 @@ export default function AdminProducts() {
   const loadProducts = async () => {
     try {
       // Usamos el endpoint publico sin filtros o el admin (si existe) para listar todos
-      const data = await fetcher<Product[]>('/admin/products', { requireAuth: true });
+      const data = await productsApi.adminListProducts();
       setProducts(data);
     } catch (err) {
       console.error(err);
@@ -35,11 +35,7 @@ export default function AdminProducts() {
 
   const toggleStatus = async (id: string, current: string) => {
     try {
-      await fetcher(`/admin/products/${id}/status`, {
-        method: 'PATCH',
-        requireAuth: true,
-        body: JSON.stringify({ status: current === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE' }),
-      });
+      await productsApi.setProductStatus(id, current === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE');
       loadProducts();
     } catch (err: any) {
       alert(err.message);
@@ -48,11 +44,7 @@ export default function AdminProducts() {
 
   const toggleFeatured = async (id: string, current: boolean) => {
     try {
-      await fetcher(`/admin/products/${id}/featured`, {
-        method: 'PATCH',
-        requireAuth: true,
-        body: JSON.stringify({ featured: !current }),
-      });
+      await productsApi.setProductFeatured(id, !current);
       loadProducts();
     } catch (err: any) {
       alert(err.message);

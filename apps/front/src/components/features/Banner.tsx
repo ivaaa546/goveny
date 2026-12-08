@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { fetcher } from '@/services/api';
+import { getSettings } from '@/services/settings';
 import BannerSlider from './BannerSlider';
 
 interface Settings {
@@ -20,7 +20,7 @@ export default async function Banner() {
   let settings: Settings | null = null;
 
   try {
-    settings = await fetcher<Settings>('/settings');
+    settings = await getSettings<Settings>();
   } catch (error) {
     console.error('Error fetching banner settings:', error);
 
