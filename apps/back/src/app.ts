@@ -11,6 +11,7 @@ import { categoriesRoutes, categoriesAdminRoutes } from './modules/categories/ca
 import { productsRoutes, productsAdminRoutes } from './modules/products/products.routes'
 import { ordersRoutes, ordersAdminRoutes } from './modules/orders/orders.routes'
 import { settingsRoutes, settingsAdminRoutes } from './modules/settings/settings.routes'
+import { pagesRoutes, pagesAdminRoutes } from './modules/pages/pages.routes'
 import { uploadsRoutes } from './modules/uploads/uploads.routes'
 import { inventoryAdminRoutes } from './modules/inventory/inventory.routes'
 
@@ -42,12 +43,14 @@ export function buildApp({ rateLimits = defaultRateLimits }: { rateLimits?: Rate
   app.register(productsRoutes, { prefix: '/api/products' })
   app.register(ordersRoutes, { prefix: '/api/orders', rateLimit: rateLimits.orders })
   app.register(settingsRoutes, { prefix: '/api/settings' })
+  app.register(pagesRoutes, { prefix: '/api/pages' })
 
   // Rutas admin (protegidas por JWT dentro de cada plugin)
   app.register(categoriesAdminRoutes, { prefix: '/api/admin/categories' })
   app.register(productsAdminRoutes, { prefix: '/api/admin/products' })
   app.register(ordersAdminRoutes, { prefix: '/api/admin/orders' })
   app.register(settingsAdminRoutes, { prefix: '/api/admin/settings' })
+  app.register(pagesAdminRoutes, { prefix: '/api/admin/pages' })
   app.register(uploadsRoutes, { prefix: '/api/admin/uploads' })
   app.register(inventoryAdminRoutes, { prefix: '/api/admin/inventory' })
 

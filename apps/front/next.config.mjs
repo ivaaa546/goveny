@@ -11,6 +11,11 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Las páginas fijas de antes ahora son páginas editables bajo /p/.
+  redirects: async () => [
+    { source: '/sobre-nosotros', destination: '/p/sobre-nosotros', permanent: true },
+    { source: '/envios', destination: '/p/envios', permanent: true },
+  ],
   headers: async () => [{ source: '/:path*', headers: securityHeaders }],
 };
 

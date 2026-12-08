@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { resolveFooterText } from '@/lib/settings';
 import { getSettings } from '@/services/settings';
+import { listFooterPages, type FooterPageLink } from '@/services/pages';
 
 export default async function Footer() {
   let storeName = 'E-COMMERCE';
@@ -14,6 +15,13 @@ export default async function Footer() {
     // ignorar error
   }
 
+  let pages: FooterPageLink[] = [];
+  try {
+    pages = await listFooterPages();
+  } catch {
+    // sin páginas si el API no responde
+  }
+
   return (
     <footer className="bg-primary text-white py-10 border-t border-neutral-800">
       <div className="store-shell flex flex-col md:flex-row justify-between items-center gap-6">
@@ -23,12 +31,11 @@ export default async function Footer() {
         </div>
 
         <nav aria-label="Enlaces del pie de página" className="flex flex-wrap gap-6 text-sm text-neutral-300">
-          <Link href="/productos" className="hover:text-white transition-colors">
-            Catálogo
-          </Link>
-          <Link href="/carrito" className="hover:text-white transition-colors">
-            Carrito
-          </Link>
+          {pages.map((page) => (
+            <Link key={page.slug} href={`/p/${page.slug}`} className="hover:text-white transition-colors">
+              {page.title}
+            </Link>
+          ))}
         </nav>
       </div>
       <div className="store-shell mt-8 pt-4 border-t border-neutral-800 text-center text-xs text-neutral-400">

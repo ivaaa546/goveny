@@ -123,6 +123,10 @@ describe('Contrato HTTP', () => {
       ['PUT', '/api/admin/categories/x'],
       ['PATCH', '/api/admin/categories/x/status'],
       ['DELETE', '/api/admin/categories/x'],
+      ['GET', '/api/admin/pages'],
+      ['POST', '/api/admin/pages'],
+      ['PUT', '/api/admin/pages/x'],
+      ['DELETE', '/api/admin/pages/x'],
       ['GET', '/api/admin/products'],
       ['POST', '/api/admin/products'],
       ['PUT', '/api/admin/products/x'],
@@ -181,6 +185,56 @@ describe('Contrato HTTP', () => {
     it('rechaza campos faltantes', async () => {
       const res = await call('POST', '/api/auth/login', { body: {} })
       assertError(res, 400, 'INVALID_INPUT', 'Email y contraseña son requeridos')
+    })
+  })
+
+  describe('páginas de información', () => {
+    it('crea, publica, oculta, edita y elimina una página', async () => {
+      const created = await call('POST', '/api/admin/pages', {
+        auth: true,
+        body: { title: ' Términos y Condiciones ', content: '# Hola' },
+      })
+      assert.equal(created.status, 201)
+      assert.equal(created.body.title, 'Términos y Condiciones')
+      assert.equal(created.body.slug, 't-rminos-y-condiciones')
+      assert.equal(created.body.published, true)
+
+      const publicPage = await call('GET', `/api/pages/${created.body.slug}`)
+      assert.equal(publicPage.status, 200)
+      assert.deepEqual(Object.keys(publicPage.body).sort(), ['content', 'slug', 'title', 'updatedAt'])
+
+      const footer = await call('GET', '/api/pages')
+      assert.ok(footer.body.some((p: any) => p.slug === created.body.slug))
+      assert.deepEqual(Object.keys(footer.body[0]).sort(), ['slug', 'title'])
+
+      const path = `/api/admin/pages/${created.body.id}`
+      const hidden = await call('PUT', path, {
+        auth: true,
+        body: { title: 'Términos', slug: 'terminos', content: 'x', published: false, showInFooter: true },
+      })
+      assert.equal(hidden.status, 200)
+      assert.equal(hidden.body.slug, 'terminos')
+      assertError(await call('GET', '/api/pages/terminos'), 404, 'NOT_FOUND', 'Página no encontrada')
+      assert.ok(!(await call('GET', '/api/pages')).body.some((p: any) => p.slug === 'terminos'))
+      assert.ok((await call('GET', '/api/admin/pages', { auth: true })).body.some((p: any) => p.id === created.body.id))
+
+      const removed = await call('DELETE', path, { auth: true })
+      assert.equal(removed.status, 204)
+      assertError(await call('DELETE', path, { auth: true }), 404, 'NOT_FOUND', 'Página no encontrada')
+    })
+
+    it('rechaza título vacío, URL inválida y URL repetida', async () => {
+      const empty = await call('POST', '/api/admin/pages', { auth: true, body: { title: '  ' } })
+      assertError(empty, 400, 'INVALID_INPUT', 'El título es requerido')
+
+      const badSlug = await call('POST', '/api/admin/pages', { auth: true, body: { title: 'X', slug: 'Mala URL!' } })
+      assert.equal(badSlug.status, 400)
+
+      const first = await call('POST', '/api/admin/pages', { auth: true, body: { title: 'Dup', slug: 'dup-page' } })
+      assert.equal(first.status, 201)
+      const second = await call('POST', '/api/admin/pages', { auth: true, body: { title: 'Dup 2', slug: 'dup-page' } })
+      assert.equal(second.status, 409)
+      await call('DELETE', `/api/admin/pages/${first.body.id}`, { auth: true })
     })
   })
 

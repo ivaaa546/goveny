@@ -266,3 +266,18 @@ model InventoryMovement {
   @@index([createdAt])
   @@map("inventory_movements")
 }
+
+model InfoPage {
+  id           String   @id @default(uuid())
+  title        String
+  slug         String   @unique
+  content      String   @default("") @db.Text
+  published    Boolean  @default(true)
+  showInFooter Boolean  @default(true)
+  position     Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([published, showInFooter, position])
+  @@map("info_pages")
+}
