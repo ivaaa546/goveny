@@ -5,7 +5,12 @@ import { ShippingType } from '../../types/domain'
 export async function getSettings() {
   let settings = await repository.findSettings()
   if (!settings) {
-    settings = await repository.createSettings({ shippingType: ShippingType.FIXED, shippingAmount: 30 })
+    settings = await repository.createSettings({
+      shippingType: ShippingType.FIXED,
+      shippingAmount: 30,
+      footerTagline: null,
+      footerCopyright: 'Todos los derechos reservados.',
+    })
   }
   
   const banners = await repository.listBanners();

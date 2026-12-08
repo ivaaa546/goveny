@@ -31,6 +31,8 @@ export default function CheckoutPage() {
   const [reconciliationNotice, setReconciliationNotice] = useState<string[] | null>(null);
   const [requiresReconfirmation, setRequiresReconfirmation] = useState(false);
 
+  const [paymentMethod, setPaymentMethod] = useState<'CASH_ON_DELIVERY'>('CASH_ON_DELIVERY');
+
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -229,7 +231,7 @@ export default function CheckoutPage() {
           ...(i.variantId ? { variantId: i.variantId } : {}),
           quantity: i.quantity,
         })),
-        paymentMethod: 'CASH_ON_DELIVERY',
+        paymentMethod,
       };
 
       const order = await createOrder(payload);
@@ -423,6 +425,38 @@ export default function CheckoutPage() {
             </div>
           </div>
 
+          <fieldset className="mt-8">
+            <legend className="w-full text-xl font-bold mb-6 text-primary border-b pb-2">
+              Método de pago
+            </legend>
+            <div className="space-y-3">
+              <label
+                htmlFor="payment-cash-on-delivery"
+                className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors ${
+                  paymentMethod === 'CASH_ON_DELIVERY'
+                    ? 'border-primary bg-neutral-50'
+                    : 'border-neutral-200 bg-white hover:border-neutral-400'
+                }`}
+              >
+                <input
+                  id="payment-cash-on-delivery"
+                  type="radio"
+                  name="paymentMethod"
+                  value="CASH_ON_DELIVERY"
+                  checked={paymentMethod === 'CASH_ON_DELIVERY'}
+                  onChange={() => setPaymentMethod('CASH_ON_DELIVERY')}
+                  className="mt-1 h-4 w-4 accent-primary"
+                />
+                <div className="space-y-0.5">
+                  <span className="block text-sm font-semibold text-primary">Pago contra entrega</span>
+                  <span className="block text-xs text-neutral-600">
+                    Paga en efectivo al momento de recibir tu pedido.
+                  </span>
+                </div>
+              </label>
+            </div>
+          </fieldset>
+
           {error && (
             <div role="alert" className="mt-6 p-4 bg-red-50 text-red-700 rounded-md border border-red-200 text-sm font-medium">
               {error}
@@ -477,14 +511,16 @@ export default function CheckoutPage() {
             </div>
 
             <div className="mt-6 space-y-4">
-              <div className="bg-neutral-50 border border-neutral-200/80 text-neutral-900 text-xs p-3.5 rounded-lg space-y-1">
-                <p className="font-semibold flex items-center gap-1.5 text-sm">
-                  <span>Pago contra entrega garantizado</span>
-                </p>
-                <p className="text-neutral-800">
-                  Pagarás el total exacto en efectivo al recibir tu paquete. Envío de 1 a 3 días hábiles.
-                </p>
-              </div>
+              {paymentMethod === 'CASH_ON_DELIVERY' && (
+                <div className="bg-neutral-50 border border-neutral-200/80 text-neutral-900 text-xs p-3.5 rounded-lg space-y-1">
+                  <p className="font-semibold flex items-center gap-1.5 text-sm">
+                    <span>Pago contra entrega</span>
+                  </p>
+                  <p className="text-neutral-800">
+                    Pagarás el total exacto en efectivo al recibir tu paquete. Envío de 1 a 3 días hábiles.
+                  </p>
+                </div>
+              )}
 
               <Button
                 form="checkout-form"

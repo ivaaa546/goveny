@@ -23,7 +23,7 @@ export function FooterSection({ settings, onSaved }: SettingsSectionProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-w-2xl">
       <p className="max-w-2xl text-sm leading-relaxed text-neutral-600">Personaliza la descripción de tu tienda y el texto legal que aparece debajo de los enlaces.</p>
-      <Input label="Descripción del footer" value={footerTagline} onChange={e => setFooterTagline(e.target.value)} placeholder="Tu tienda de confianza..." />
+      <Input label="Descripción del footer" value={footerTagline} onChange={e => setFooterTagline(e.target.value)} placeholder="Descripción breve de tu tienda (opcional)" />
       <Input label="Texto de derechos reservados" value={footerCopyright} onChange={e => setFooterCopyright(e.target.value)} placeholder="Todos los derechos reservados..." />
       <Button type="submit" disabled={saving}>Guardar texto</Button>
     </form>

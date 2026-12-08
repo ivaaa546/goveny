@@ -1,16 +1,15 @@
 import React from 'react';
 import Link from 'next/link';
+import { resolveFooterText } from '@/lib/settings';
 import { getSettings } from '@/services/settings';
 
 export default async function Footer() {
   let storeName = 'E-COMMERCE';
-  let footerTagline = 'Tu tienda de confianza con pago contra entrega en toda Guatemala.';
-  let footerCopyright = 'Todos los derechos reservados. Pago contra entrega garantizado.';
+  let { footerTagline, footerCopyright } = resolveFooterText();
   try {
     const res = await getSettings();
     if (res?.storeName) storeName = res.storeName;
-    if (res?.footerTagline) footerTagline = res.footerTagline;
-    if (res?.footerCopyright) footerCopyright = res.footerCopyright;
+    ({ footerTagline, footerCopyright } = resolveFooterText(res));
   } catch {
     // ignorar error
   }
@@ -20,7 +19,7 @@ export default async function Footer() {
       <div className="store-shell flex flex-col md:flex-row justify-between items-center gap-6">
         <div>
           <span className="text-xl font-bold tracking-tighter text-accent-light">{storeName.toUpperCase()}</span>
-          <p className="text-sm text-neutral-300 mt-2">{footerTagline}</p>
+          {footerTagline && <p className="text-sm text-neutral-300 mt-2">{footerTagline}</p>}
         </div>
 
         <nav aria-label="Enlaces del pie de página" className="flex flex-wrap gap-6 text-sm text-neutral-300">
@@ -33,7 +32,7 @@ export default async function Footer() {
         </nav>
       </div>
       <div className="store-shell mt-8 pt-4 border-t border-neutral-800 text-center text-xs text-neutral-400">
-        &copy; {new Date().getFullYear()} {storeName}. {footerCopyright}
+        &copy; {new Date().getFullYear()} {storeName}.{footerCopyright ? ` ${footerCopyright}` : ''}
       </div>
     </footer>
   );

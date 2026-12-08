@@ -36,6 +36,9 @@ export interface RawSettings {
   banner?: SettingsBanner | null;
 }
 
+const LEGACY_FOOTER_TAGLINE_PATTERN = /^Tu tienda de confianza con pago contra entrega en toda Guatemala\.?$/i;
+const LEGACY_FOOTER_COPYRIGHT_PATTERN = /\s*Pago contra entrega garantizado\.?/gi;
+
 export const DEFAULT_SETTINGS: AdminSettingsData = {
   storeName: 'E-COMMERCE',
   logoUrl: '',
@@ -43,10 +46,26 @@ export const DEFAULT_SETTINGS: AdminSettingsData = {
   banners: [],
   quickLinksActive: true,
   quickLinks: [],
-  footerTagline: 'Tu tienda de confianza con pago contra entrega en toda Guatemala.',
-  footerCopyright: 'Todos los derechos reservados. Pago contra entrega garantizado.',
+  footerTagline: '',
+  footerCopyright: 'Todos los derechos reservados.',
   metaPixelId: '',
 };
+
+/** Resuelve los textos del footer descartando las frases legadas de pago contra entrega. */
+export function resolveFooterText(raw?: {
+  footerTagline?: string | null;
+  footerCopyright?: string | null;
+}): { footerTagline: string; footerCopyright: string } {
+  const rawTagline = raw?.footerTagline?.trim() ?? '';
+  const footerTagline = LEGACY_FOOTER_TAGLINE_PATTERN.test(rawTagline) ? '' : rawTagline;
+
+  const rawCopyright = (raw?.footerCopyright ?? '')
+    .replace(LEGACY_FOOTER_COPYRIGHT_PATTERN, '')
+    .trim();
+  const footerCopyright = rawCopyright || DEFAULT_SETTINGS.footerCopyright;
+
+  return { footerTagline, footerCopyright };
+}
 
 /** Completa con valores por defecto lo que el servidor no envía o envía vacío. */
 export function normalizeSettings(raw: RawSettings): AdminSettingsData {
@@ -58,12 +77,14 @@ export function normalizeSettings(raw: RawSettings): AdminSettingsData {
       ? [raw.banner]
       : DEFAULT_SETTINGS.banners;
 
+  const { footerTagline, footerCopyright } = resolveFooterText(raw);
+
   return {
     storeName: raw.storeName || DEFAULT_SETTINGS.storeName,
     logoUrl: raw.logoUrl || DEFAULT_SETTINGS.logoUrl,
     metaPixelId: raw.metaPixelId || DEFAULT_SETTINGS.metaPixelId,
-    footerTagline: raw.footerTagline || DEFAULT_SETTINGS.footerTagline,
-    footerCopyright: raw.footerCopyright || DEFAULT_SETTINGS.footerCopyright,
+    footerTagline,
+    footerCopyright,
     quickLinksActive: raw.quickLinksActive !== undefined ? raw.quickLinksActive : DEFAULT_SETTINGS.quickLinksActive,
     quickLinks: raw.quickLinks || DEFAULT_SETTINGS.quickLinks,
     shipping: { type: raw.shipping.type, amount: String(raw.shipping.amount) },

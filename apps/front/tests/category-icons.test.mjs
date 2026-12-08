@@ -42,7 +42,9 @@ test('category icons UI: Admin picker saves imageUrl and Storefront renders Cate
   const categoryCarousel = read('src/components/features/CategoryCarousel.tsx');
 
   assert.match(categoryIcon, /export const CategoryIcon/);
-  assert.match(categoryCarousel, /rounded-full/);
+  assert.match(categoryCarousel, /<Link[\s\S]*?rounded-lg/);
+  assert.match(categoryCarousel, /<Link[\s\S]*?min-h-\[44px\]/);
+  assert.match(categoryCarousel, /<button[\s\S]*?rounded-full/);
   assert.match(categoryCarousel, /<CategoryIcon/);
   assert.match(homePage, /<CategoryCarousel/);
   assert.match(adminCategories, /CATEGORY_ICONS/);

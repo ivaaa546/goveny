@@ -59,3 +59,12 @@ test('T-012, T-013: soporte de variantes en carrito, selector de producto y chec
   const checkoutSource = read('src/app/(store)/checkout/page.tsx');
   assert.match(checkoutSource, /\.\.\.\(i\.variantId \? \{ variantId: i\.variantId \} : \{\}\)/);
 });
+
+test('checkout: selector de método de pago muestra Pago contra entrega sin la palabra garantizado', () => {
+  const source = read('src/app/(store)/checkout/page.tsx');
+  assert.doesNotMatch(source, /Pago contra entrega garantizado/);
+  assert.match(source, /type="radio"/);
+  assert.match(source, /value="CASH_ON_DELIVERY"/);
+  assert.match(source, /paymentMethod === 'CASH_ON_DELIVERY'/);
+  assert.match(source, /<span>Pago contra entrega<\/span>/);
+});
