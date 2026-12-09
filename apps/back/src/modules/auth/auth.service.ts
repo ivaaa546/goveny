@@ -1,7 +1,7 @@
 import * as repository from './auth.repository'
-import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import { AppError } from '../../lib/errors'
+import { hashPassword, verifyPassword } from '../../lib/password'
 
 export async function login(email: string, password: string) {
   const admin = await repository.findAdminByEmail(email)
@@ -10,10 +10,15 @@ export async function login(email: string, password: string) {
     throw AppError.unauthorized('Credenciales inválidas')
   }
 
-  const valid = await bcrypt.compare(password, admin.passwordHash)
+  const { valido, necesitaRehash } = await verifyPassword(password, admin.passwordHash)
 
-  if (!valid) {
+  if (!valido) {
     throw AppError.unauthorized('Credenciales inválidas')
+  }
+
+  // Migración transparente: los hashes bcrypt pasan a argon2 al iniciar sesión.
+  if (necesitaRehash) {
+    await repository.updateAdminPasswordHash(admin.id, await hashPassword(password))
   }
 
   const secret = process.env.JWT_SECRET!

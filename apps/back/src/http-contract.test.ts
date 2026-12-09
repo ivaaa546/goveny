@@ -1,6 +1,6 @@
 import { describe, it, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import bcrypt from 'bcrypt'
+import { hashPassword } from './lib/password'
 import jwt from 'jsonwebtoken'
 import { resetAndSeedIsolatedDb, testPrisma } from '../scripts/setup-test-db'
 import { startTestServer, type TestServer } from './test-support/server'
@@ -68,7 +68,7 @@ describe('Contrato HTTP', () => {
     delete process.env.TRUST_PROXY
     await resetAndSeedIsolatedDb(true)
     const admin = await testPrisma.admin.create({
-      data: { email: ADMIN_EMAIL, passwordHash: await bcrypt.hash(ADMIN_PASSWORD, 4) },
+      data: { email: ADMIN_EMAIL, passwordHash: await hashPassword(ADMIN_PASSWORD) },
     })
     adminToken = jwt.sign({ id: admin.id, email: admin.email }, jwtSecret, { expiresIn: '1h' })
     server = await startTestServer()

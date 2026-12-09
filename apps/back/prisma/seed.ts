@@ -1,6 +1,6 @@
 import '../src/lib/env'
 import { PrismaClient, ShippingType } from '@prisma/client'
-import bcrypt from 'bcrypt'
+import { hashPassword } from '../src/lib/password'
 import { requireAdminPassword } from '../src/lib/admin-password'
 
 const prisma = new PrismaClient()
@@ -14,7 +14,7 @@ async function main() {
   const existingAdmin = await prisma.admin.findUnique({ where: { email: adminEmail } })
 
   if (!existingAdmin) {
-    const passwordHash = await bcrypt.hash(requireAdminPassword(), 10)
+    const passwordHash = await hashPassword(requireAdminPassword())
     await prisma.admin.create({
       data: { email: adminEmail, passwordHash },
     })
