@@ -10,3 +10,4 @@ pnpm-debug.log*
 
 # Local agent tooling (Gentle AI skill registry)
 .atl/
+.claude/
