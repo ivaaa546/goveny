@@ -22,12 +22,12 @@ export type ResultadoVerificacion = { valido: boolean; necesitaRehash: boolean }
 // Acepta hashes argon2 y los bcrypt heredados; estos últimos se marcan para
 // migrarse a argon2 en cuanto el login sea correcto.
 export async function verifyPassword(password: string, hash: string): Promise<ResultadoVerificacion> {
-  if (esHashBcrypt(hash)) {
-    const valido = await bcrypt.compare(password, hash)
-    return { valido, necesitaRehash: valido }
-  }
-
   try {
+    if (esHashBcrypt(hash)) {
+      const valido = await bcrypt.compare(password, hash)
+      return { valido, necesitaRehash: valido }
+    }
+
     const valido = await argon2.verify(hash, password)
     return { valido, necesitaRehash: valido && argon2.needsRehash(hash, ARGON2_OPTIONS) }
   } catch {

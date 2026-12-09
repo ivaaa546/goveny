@@ -17,8 +17,13 @@ export async function login(email: string, password: string) {
   }
 
   // Migración transparente: los hashes bcrypt pasan a argon2 al iniciar sesión.
+  // Si falla, el hash anterior sigue siendo válido: el login no debe caerse y se reintenta en el próximo.
   if (necesitaRehash) {
-    await repository.updateAdminPasswordHash(admin.id, await hashPassword(password))
+    try {
+      await repository.updateAdminPasswordHash(admin.id, await hashPassword(password))
+    } catch (error) {
+      console.error('No se pudo migrar el hash de la contraseña a argon2id', error)
+    }
   }
 
   const secret = process.env.JWT_SECRET!

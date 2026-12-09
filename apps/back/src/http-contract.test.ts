@@ -1,5 +1,6 @@
 import { describe, it, before, after } from 'node:test'
 import assert from 'node:assert/strict'
+import bcrypt from 'bcrypt'
 import { hashPassword } from './lib/password'
 import jwt from 'jsonwebtoken'
 import { resetAndSeedIsolatedDb, testPrisma } from '../scripts/setup-test-db'
@@ -180,6 +181,31 @@ describe('Contrato HTTP', () => {
     it('rechaza una contraseña incorrecta', async () => {
       const res = await call('POST', '/api/auth/login', { body: { email: ADMIN_EMAIL, password: 'wrong' } })
       assertError(res, 401, 'UNAUTHORIZED', 'Credenciales inválidas')
+    })
+
+    it('migra a argon2id el hash bcrypt de un administrador al iniciar sesión', async () => {
+      const email = 'legado@test.com'
+      const hashBcrypt = await bcrypt.hash('clave-heredada', 4)
+      await testPrisma.admin.create({ data: { email, passwordHash: hashBcrypt } })
+
+      const res = await call('POST', '/api/auth/login', { body: { email, password: 'clave-heredada' } })
+      assert.equal(res.status, 200)
+      const migrado = await testPrisma.admin.findUniqueOrThrow({ where: { email } })
+      assert.match(migrado.passwordHash, /^\$argon2id\$/)
+
+      const otraVez = await call('POST', '/api/auth/login', { body: { email, password: 'clave-heredada' } })
+      assert.equal(otraVez.status, 200)
+    })
+
+    it('no toca el hash bcrypt si la contraseña es incorrecta', async () => {
+      const email = 'legado-incorrecto@test.com'
+      const hashBcrypt = await bcrypt.hash('clave-heredada', 4)
+      await testPrisma.admin.create({ data: { email, passwordHash: hashBcrypt } })
+
+      const res = await call('POST', '/api/auth/login', { body: { email, password: 'otra' } })
+      assertError(res, 401, 'UNAUTHORIZED', 'Credenciales inválidas')
+      const intacto = await testPrisma.admin.findUniqueOrThrow({ where: { email } })
+      assert.equal(intacto.passwordHash, hashBcrypt)
     })
 
     it('rechaza campos faltantes', async () => {

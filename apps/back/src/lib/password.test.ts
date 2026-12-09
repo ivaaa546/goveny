@@ -28,6 +28,10 @@ test('verifyPassword trata un hash con formato desconocido como inválido', asyn
   assert.deepEqual(await verifyPassword('x', 'no-es-un-hash'), { valido: false, necesitaRehash: false })
 })
 
+test('verifyPassword trata un hash bcrypt malformado como inválido sin lanzar', async () => {
+  assert.deepEqual(await verifyPassword('x', '$2b$esto-no-es-un-hash'), { valido: false, necesitaRehash: false })
+})
+
 test('verifyPassword pide rehash si los parámetros argon2 quedaron débiles', async () => {
   const argon2 = (await import('argon2')).default
   const debil = await argon2.hash('secreto-123', { type: argon2.argon2id, memoryCost: 1024, timeCost: 1, parallelism: 1 })
