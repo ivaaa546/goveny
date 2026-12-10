@@ -10,18 +10,6 @@ export function findProductsWithVariants(tx: Transaction, ids: string[]) {
   return tx.product.findMany({ where: { id: { in: ids } }, include: { variants: true } })
 }
 
-export function callOrderNumberFunction(client: Db) {
-  return client.$queryRaw<Array<{ num: string }>>`SELECT generate_next_order_number() as num;`
-}
-
-export function nextOrderSequenceValue(client: Db) {
-  return client.$queryRaw<Array<{ val: bigint | number }>>`SELECT nextval('order_number_seq') as val;`
-}
-
-export function countOrders(client: Db) {
-  return client.order.count()
-}
-
 export function findByNumber(client: Db, orderNumber: string) {
   return client.order.findUnique({ where: { orderNumber } })
 }

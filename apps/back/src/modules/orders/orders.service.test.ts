@@ -109,7 +109,7 @@ describe('T-014, T-015, T-016: Servicio de Pedidos con Aislamiento y Concurrenci
     assert.equal(response.subtotal, 450)
     assert.equal(response.shippingCost, 30)
     assert.equal(response.total, 480)
-    assert.match(response.orderNumber, /^#\d{4,}$/)
+    assert.match(response.orderNumber, /^#\d{8}$/)
 
     // Comprobar persistencia en base de datos con reserva (Feature 005)
     const prod1After = await testPrisma.product.findUniqueOrThrow({ where: { id: 'test-prod-1' } })

@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto'
 import { db, runInTransaction, type Db } from '../../lib/database'
 import * as repository from './orders.repository'
 import { AppError } from '../../lib/errors'
@@ -28,8 +29,8 @@ export function usarInventario(puerto: InventoryPort): () => void {
   }
 }
 
-function formatearNumeroPedido(consecutivo: number): string {
-  return `#${String(consecutivo).padStart(4, '0')}`
+function formatearNumeroPedido(numero: number): string {
+  return `#${numero}`
 }
 
 function normalizarMotivo(motivo: unknown, porDefecto: string): string {
@@ -41,39 +42,18 @@ function normalizarActor(actor: unknown): string {
 }
 
 /**
- * Genera el siguiente número de pedido único y creciente desde la secuencia de PostgreSQL (T-011, T-016, DT-003).
+ * Genera un número de pedido aleatorio de 8 dígitos (#10000000 a #99999999).
+ * Usa un generador criptográfico para que no sea predecible y reintenta si ya existe;
+ * la restricción única de la BD es la garantía final ante carreras entre pedidos simultáneos.
  */
 export async function generateOrderNumber(tx?: Db): Promise<string> {
   const client = tx ?? db
-  for (let attempt = 0; attempt < 5; attempt++) {
-    let orderNum = ''
-    try {
-      const res = await repository.callOrderNumberFunction(client)
-      if (res[0]?.num) orderNum = res[0].num
-    } catch {
-      try {
-        const res = await repository.nextOrderSequenceValue(client)
-        const val = res[0]?.val ? Number(res[0].val) : 1
-        orderNum = formatearNumeroPedido(val)
-      } catch {
-        const count = await repository.countOrders(client)
-        orderNum = formatearNumeroPedido(count + 1)
-      }
-    }
-
-    if (!orderNum) {
-      const count = await repository.countOrders(client)
-      orderNum = formatearNumeroPedido(count + 1)
-    }
-
-    const exists = await repository.findByNumber(client, orderNum)
-    if (!exists) {
-      return orderNum
-    }
+  for (let intento = 0; intento < 10; intento++) {
+    const candidato = formatearNumeroPedido(randomInt(10_000_000, 100_000_000))
+    const existe = await repository.findByNumber(client, candidato)
+    if (!existe) return candidato
   }
-
-  const count = await repository.countOrders(client)
-  return formatearNumeroPedido(count + 1)
+  throw new AppError(500, 'INTERNAL_ERROR', 'No se pudo generar un número de pedido único, intenta de nuevo')
 }
 
 /**
