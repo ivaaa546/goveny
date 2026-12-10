@@ -151,6 +151,42 @@ test('home showcase: caps to 12 curated products prioritized by stock, featured,
   assert.equal(curated[2].id, 'item-9');  // 20% discount
   assert.equal(curated.some((p) => p.id === 'item-1'), false); // out of stock pushed out of top 12
 
-  assert.match(homePage, /selectHomeShowcase\(products, 12\)/);
-  assert.match(homePage, /Destacados y ofertas/);
+  // El inicio muestra una sección de Destacados y otra de Ofertas, cada una con su "Ver todo".
+  assert.match(homePage, /selectFeatured\(products\)/);
+  assert.match(homePage, /selectOffers\(products\)/);
+  assert.match(homePage, /href="\/destacados"/);
+  assert.match(homePage, /href="\/ofertas"/);
+  assert.doesNotMatch(homePage, /Destacados y ofertas/);
+});
+
+test('navbar: Destacados y Ofertas tienen sección propia en escritorio y móvil', () => {
+  assert.match(read('src/components/layout/NavbarCategories.tsx'), /href="\/destacados"/);
+  assert.match(read('src/components/layout/NavbarCategories.tsx'), /href="\/ofertas"/);
+  assert.match(read('src/components/layout/MobileNav.tsx'), /href="\/destacados"/);
+  assert.match(read('src/components/layout/MobileNav.tsx'), /href="\/ofertas"/);
+});
+
+test('selectFeatured y selectOffers: cada sección muestra solo lo suyo', async () => {
+  const { selectFeatured, selectOffers } = await import('../src/lib/catalog.ts');
+  const items = [
+    { id: 'normal', price: 100, stock: 5 },
+    { id: 'destacado', price: 100, featured: true, stock: 5 },
+    { id: 'oferta', price: 80, previousPrice: 100, stock: 5 },
+    { id: 'falsa-oferta', price: 100, previousPrice: 90, stock: 5 },
+  ];
+  assert.deepEqual(selectFeatured(items).map((p) => p.id), ['destacado']);
+  assert.deepEqual(selectOffers(items).map((p) => p.id), ['oferta']);
+});
+
+test('navbar: Destacados y Ofertas solo se muestran cuando tienen productos', () => {
+  const navbar = read('src/components/layout/Navbar.tsx');
+  assert.match(navbar, /selectOffers\(products\)/);
+  assert.match(navbar, /selectFeatured\(products\)/);
+  assert.match(navbar, /hasFeatured=\{hasFeatured\}/);
+  assert.match(navbar, /hasOffers=\{hasOffers\}/);
+  for (const f of ['NavbarCategories', 'MobileNav']) {
+    const src = read(`src/components/layout/${f}.tsx`);
+    assert.match(src, /hasFeatured && \(/);
+    assert.match(src, /hasOffers && \(/);
+  }
 });

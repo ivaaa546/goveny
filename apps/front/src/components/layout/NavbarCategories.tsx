@@ -11,12 +11,16 @@ interface NavbarCategoriesProps {
   categories: Category[];
   quickLinks?: Array<{ text: string; url: string }>;
   quickLinksActive?: boolean;
+  hasFeatured?: boolean;
+  hasOffers?: boolean;
 }
 
 export default function NavbarCategories({
   categories,
   quickLinks = [],
   quickLinksActive = false,
+  hasFeatured = false,
+  hasOffers = false,
 }: NavbarCategoriesProps) {
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [activeFlyout, setActiveFlyout] = useState<string | null>(null);
@@ -72,6 +76,37 @@ export default function NavbarCategories({
         className="h-full flex items-center justify-start gap-1 md:gap-3 whitespace-nowrap flex-nowrap shrink-0"
         aria-label="Navegación de categorías"
       >
+        {/* Secciones propias: Destacados y Ofertas */}
+        {hasFeatured && (
+          <Link
+            href="/destacados"
+            onClick={closeAll}
+            className={`relative px-2.5 md:px-3 py-2 text-xs md:text-sm font-semibold tracking-normal transition-colors hover:text-accent group flex items-center h-full shrink-0 whitespace-nowrap ${
+              pathname === '/destacados' ? 'text-accent' : 'text-neutral-800'
+            }`}
+          >
+            <span>Destacados</span>
+            <span className={`absolute bottom-0 left-0 h-[2px] bg-accent transition-all duration-200 ${
+              pathname === '/destacados' ? 'w-full' : 'w-0 group-hover:w-full'
+            }`} />
+          </Link>
+        )}
+        {hasOffers && (
+          <Link
+            href="/ofertas"
+            onClick={closeAll}
+            className={`relative px-2.5 md:px-3 py-2 text-xs md:text-sm font-semibold tracking-normal transition-colors hover:text-accent group flex items-center h-full shrink-0 whitespace-nowrap ${
+              pathname === '/ofertas' ? 'text-accent' : 'text-neutral-800'
+            }`}
+          >
+            <span>Ofertas</span>
+            <span className={`absolute bottom-0 left-0 h-[2px] bg-accent transition-all duration-200 ${
+              pathname === '/ofertas' ? 'w-full' : 'w-0 group-hover:w-full'
+            }`} />
+          </Link>
+        )}
+        <span className="hidden md:inline-block h-4 w-px bg-neutral-200 mx-1 shrink-0" aria-hidden="true" />
+
         {/* Enlaces Rápidos destacados (Solo Desktop) */}
         {quickLinksActive && quickLinks.length > 0 && (
           <div className="hidden md:flex items-center gap-1 shrink-0">

@@ -12,9 +12,11 @@ interface MobileNavProps {
   categories: Category[];
   quickLinks?: Array<{ text: string; url: string }>;
   storeName?: string;
+  hasFeatured?: boolean;
+  hasOffers?: boolean;
 }
 
-export default function MobileNav({ categories, quickLinks = [], storeName = 'E-COMMERCE' }: MobileNavProps) {
+export default function MobileNav({ categories, quickLinks = [], storeName = 'E-COMMERCE', hasFeatured = false, hasOffers = false }: MobileNavProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [expandedCat, setExpandedCat] = useState<string | null>(null);
@@ -137,6 +139,24 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
             >
               Inicio
             </Link>
+            {hasFeatured && (
+              <Link
+                href="/destacados"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center px-3 py-2.5 text-sm font-semibold text-accent hover:bg-neutral-50 rounded-md"
+              >
+                Destacados
+              </Link>
+            )}
+            {hasOffers && (
+              <Link
+                href="/ofertas"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center px-3 py-2.5 text-sm font-semibold text-accent hover:bg-neutral-50 rounded-md"
+              >
+                Ofertas
+              </Link>
+            )}
             <Link
               href="/productos"
               onClick={() => setIsOpen(false)}

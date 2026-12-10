@@ -126,6 +126,16 @@ export function filterAndSortCatalog<T extends CatalogProductLike>(
   });
 }
 
+/** Productos marcados como destacados desde el panel. */
+export function selectFeatured<T extends CatalogProductLike>(products: T[]): T[] {
+  return products.filter((p) => Boolean(p.featured));
+}
+
+/** Productos con descuento real (precio anterior mayor al actual). */
+export function selectOffers<T extends CatalogProductLike>(products: T[]): T[] {
+  return products.filter((p) => getDiscountPercent(p.price, p.previousPrice) !== null);
+}
+
 export function selectHomeShowcase<T extends CatalogProductLike>(
   products: T[],
   limit = 12

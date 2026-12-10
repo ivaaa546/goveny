@@ -21,6 +21,8 @@ interface CatalogBrowserProps {
   productsError?: string | null;
   retryHref: string;
   emptyBaseHref: string;
+  /** Mensaje cuando el listado base no tiene productos (p. ej. aún no hay ofertas). */
+  emptyMessage?: string;
 }
 
 export const CatalogBrowser = ({
@@ -35,6 +37,7 @@ export const CatalogBrowser = ({
   productsError = null,
   retryHref,
   emptyBaseHref,
+  emptyMessage,
 }: CatalogBrowserProps) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -239,7 +242,9 @@ export const CatalogBrowser = ({
           ) : (
             <div className="text-center py-20 bg-white border border-neutral-200 rounded-xl p-8">
               <p className="text-neutral-600 mb-4">
-                No se encontraron productos con los filtros seleccionados.
+                {emptyMessage && products.length === 0
+                  ? emptyMessage
+                  : 'No se encontraron productos con los filtros seleccionados.'}
               </p>
               {hasActiveControls ? (
                 <button

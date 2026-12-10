@@ -4,6 +4,8 @@ import Image from 'next/image';
 import CartIcon from './CartIcon';
 import SearchBar from '../features/SearchBar';
 import { listCategories } from '@/services/categories';
+import { listProducts } from '@/services/products';
+import { selectFeatured, selectOffers } from '@/lib/catalog';
 import { getSettings } from '@/services/settings';
 import { Category } from '@/types';
 import NavbarCategories from './NavbarCategories';
@@ -15,6 +17,8 @@ export default async function Navbar() {
   let logoUrl: string | null = null;
   let quickLinksActive = false;
   let quickLinks: any[] = [];
+  let hasOffers = false;
+  let hasFeatured = false;
 
   try {
     const [catsRes, settingsRes] = await Promise.all([
@@ -32,7 +36,14 @@ export default async function Navbar() {
     console.error('Error fetching data for navbar:', err);
   }
 
-  const hasSubNav = (quickLinksActive && quickLinks && quickLinks.length > 0);
+  // "Destacados" y "Ofertas" solo aparecen en el menú si tienen al menos un producto.
+  try {
+    const products = await listProducts();
+    hasFeatured = selectFeatured(products).length > 0;
+    hasOffers = selectOffers(products).length > 0;
+  } catch (err) {
+    console.error('Error fetching products for navbar featured/offers links:', err);
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-neutral-200 bg-white shadow-sm">
@@ -59,7 +70,7 @@ export default async function Navbar() {
         {/* Actions (Mobile Nav Drawer + Cart) */}
         <div className="flex items-center space-x-1 md:space-x-4 flex-shrink-0">
           <Link href="/productos" className="hidden lg:inline-flex min-h-11 items-center px-3 text-sm font-medium">Catálogo</Link>
-          <MobileNav categories={categories} quickLinks={quickLinksActive ? quickLinks : []} storeName={storeName} />
+          <MobileNav categories={categories} hasFeatured={hasFeatured} hasOffers={hasOffers} quickLinks={quickLinksActive ? quickLinks : []} storeName={storeName} />
           <CartIcon />
         </div>
       </div>
@@ -68,18 +79,18 @@ export default async function Navbar() {
         <SearchBar />
       </div>
 
-      {/* Sub-navbar: Enlaces Rápidos (Solo Desktop - Blanco) */}
-      {hasSubNav && (
-        <div className="hidden md:block bg-white border-b border-neutral-200 relative z-40">
-          <div className="store-shell h-12 flex items-center overflow-x-auto md:overflow-visible hide-scrollbar">
-            <NavbarCategories
-              categories={[]}
-              quickLinks={quickLinks}
-              quickLinksActive={quickLinksActive}
-            />
-          </div>
+      {/* Sub-navbar: Destacados, Ofertas y Enlaces Rápidos (Solo Desktop - Blanco) */}
+      <div className="hidden md:block bg-white border-b border-neutral-200 relative z-40">
+        <div className="store-shell h-12 flex items-center overflow-x-auto md:overflow-visible hide-scrollbar">
+          <NavbarCategories
+            categories={[]}
+            quickLinks={quickLinks}
+            quickLinksActive={quickLinksActive}
+            hasFeatured={hasFeatured}
+            hasOffers={hasOffers}
+          />
         </div>
-      )}
+      </div>
     </header>
   );
 }
