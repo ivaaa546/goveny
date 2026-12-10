@@ -42,7 +42,7 @@ export function MovementsModal({ item, onClose }: MovementsModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
-      <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-neutral-200 max-h-[85vh] flex flex-col motion-panel">
+      <div className="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-xl border border-neutral-200 max-h-[90dvh] flex flex-col motion-panel">
         <div className="flex items-start justify-between pb-4 border-b border-neutral-100">
           <div>
             <h3 className="text-xl font-bold text-primary">Historial de Movimientos</h3>

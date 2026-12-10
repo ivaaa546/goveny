@@ -65,7 +65,7 @@ export function AdjustStockModal({ item, onClose, onApplied }: AdjustStockModalP
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
-      <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-neutral-200 motion-panel">
+      <div className="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-neutral-200 motion-panel max-h-[90dvh] overflow-y-auto">
         <div className="flex items-start justify-between mb-4">
           <div>
             <h3 className="text-xl font-bold text-primary">Ajuste Manual de Inventario</h3>
@@ -105,7 +105,7 @@ export function AdjustStockModal({ item, onClose, onApplied }: AdjustStockModalP
             <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-1.5">
               Operación de Ajuste
             </label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2">
               {OPERATIONS.map((op) => (
                 <button
                   key={op.id}

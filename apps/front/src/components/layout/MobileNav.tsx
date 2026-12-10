@@ -61,7 +61,7 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
       {/* Hamburger Menu Button */}
       <button
         type="button"
-        onClick={() => setIsOpen(true)}
+        onClick={() => { setIsSearchOpen(false); setIsOpen(true); }}
         className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 text-neutral-700 hover:text-accent rounded-full hover:bg-neutral-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         aria-label="Abrir menú de navegación"
         aria-expanded={isOpen}
@@ -79,7 +79,7 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
       {/* Drawer Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 transition-opacity backdrop-blur-sm"
+          className="fixed inset-0 z-[60] bg-black/50 transition-opacity backdrop-blur-sm"
           onClick={() => setIsOpen(false)}
           aria-hidden="true"
         />
@@ -89,7 +89,7 @@ export default function MobileNav({ categories, quickLinks = [], storeName = 'E-
       <div
         ref={node => { node?.toggleAttribute('inert', !isOpen); }}
         aria-hidden={!isOpen}
-        className={`fixed inset-y-0 left-0 z-50 w-full max-w-xs bg-white shadow-2xl transform transition-transform duration-300 ease-out flex flex-col ${
+        className={`fixed inset-y-0 left-0 z-[60] w-full max-w-xs bg-white shadow-2xl transform transition-transform duration-300 ease-out flex flex-col ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         role="dialog"

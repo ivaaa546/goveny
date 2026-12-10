@@ -218,7 +218,7 @@ export default function AdminOrderDetail({ params }: { params: { id: string } })
 
       {returnDialogOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="return-title">
-          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
+          <div className="max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white p-5 sm:p-6 shadow-xl">
             <h2 id="return-title" className="text-xl font-bold text-primary">Registrar devolución</h2>
             <p className="mt-1 text-sm text-neutral-600">Selecciona cantidades y define qué productos vuelven al inventario.</p>
             <div className="mt-5 space-y-4">
